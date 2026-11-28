@@ -205,14 +205,14 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 
   <div id="app" hidden>
     <nav class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-t="view" aria-selected="true">필터 보기</button>
-      <button role="tab" data-t="rules">내 규칙</button>
+      <button role="tab" data-t="rules" aria-selected="true">내 규칙</button>
+      <button role="tab" data-t="view">기본 필터 보기</button>
       <button role="tab" data-t="sound">사운드</button>
       <button role="tab" data-t="ko">번역 <span id="koCnt"></span></button>
       <button role="tab" data-t="backup">내보내기·백업</button>
     </nav>
 
-    <section data-p="rules" hidden>
+    <section data-p="rules">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <p class="hint" style="margin:0">위에 있을수록 먼저 적용돼요. NeverSink 규칙보다 항상 먼저예요.</p>
         <div class="row"><button id="addShow">+ 강조 규칙</button><button id="addHide">+ 숨김 규칙</button></div>
@@ -220,7 +220,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
       <div id="rules"></div>
     </section>
 
-    <section data-p="view">
+    <section data-p="view" hidden>
       <div class="cats" id="cats" role="tablist" aria-label="카테고리"></div>
       <p class="hint" id="viewHint" style="margin:6px 0 14px">아이템 칩을 다른 티어로 끌어다 놓거나, 칩을 눌러 옮길 티어를 고르세요. 바뀐 티어의 모양과 소리가 그대로 적용돼요.</p>
       <div id="viewBody"></div>
@@ -558,7 +558,7 @@ let KO={},EN={};const ko=n=>KO[n]||n;const toEn=n=>{n=String(n).trim();return EN
 let KOBASE={};
 let P=null,fileName='',S={rules:[],ov:{},mv:{},sound:{map:{},vol:null,mute:false},koExtra:{}};
 function applyKo(){KO=Object.assign({},KOBASE,S.koExtra||{});EN={};for(const [e,k] of Object.entries(KO))if(!EN[k])EN[k]=e;}
-let hist=[],tab='view';
+let hist=[],tab='rules';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200);}
 function save(){LS.set('dfe-state',JSON.stringify(S));$('#jsonView').value=JSON.stringify(S,null,2);}
@@ -970,7 +970,7 @@ function showItemPanel(en,scroll){
     <div class="f"><label for="ipStack">스택 수</label><input id="ipStack" type="number" min="1" value="${stack}"></div></div>
    <div style="margin:14px 0 6px"><div class="tdesc" style="margin-bottom:8px">게임에서 이렇게 보여요 (지역 레벨 83 기준)</div>${finH}</div>
    ${locs.length?[...new Set(locs.map(x=>x.type||''))].map(t=>{const tiers=P.segs.filter(x=>x.kind==='block'&&!x.custom&&(x.type||'')===t);
-     return `<div class="psec"><div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="stitle" style="font-size:17px">${esc(CATS.find(c=>c[0]===catOf(t))[1])} › ${esc(typeKo(t))}</div><button class="sm" data-goto="${esc(locs.find(x=>(x.type||'')===t).key)}">필터 보기에서 열기</button></div><p class="hint" style="margin:0 0 8px">빛나는 칩이 찾은 아이템이에요. 다른 티어로 끌어다 놓거나 눌러서 옮길 수 있어요.</p>${tiers.map(x=>tierCard(x,en)).join('')}</div>`;}).join(''):'<p class="hint">NeverSink 티어 목록에 직접 들어 있지 않은 아이템이에요. 조건 규칙에 걸려요.</p>'}
+     return `<div class="psec"><div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="stitle" style="font-size:17px">${esc(CATS.find(c=>c[0]===catOf(t))[1])} › ${esc(typeKo(t))}</div><button class="sm" data-goto="${esc(locs.find(x=>(x.type||'')===t).key)}">기본 필터에서 열기</button></div><p class="hint" style="margin:0 0 8px">빛나는 칩이 찾은 아이템이에요. 다른 티어로 끌어다 놓거나 눌러서 옮길 수 있어요.</p>${tiers.map(x=>tierCard(x,en)).join('')}</div>`;}).join(''):'<p class="hint">NeverSink 티어 목록에 직접 들어 있지 않은 아이템이에요. 조건 규칙에 걸려요.</p>'}
    <div class="row" style="margin-top:14px"><button data-ip="Hide">항상 숨기기</button><button data-ip="Show">항상 강조하기</button>${mine.length?`<button data-ip="rm">내 규칙에서 빼기 (${mine.length})</button>`:''}</div>
   </div>`;
   if(scroll){try{const ft=$('#itemPanel .tier.has-found')||$('#itemPanel');ft.scrollIntoView({block:ft===$('#itemPanel')?'start':'center',behavior:'smooth'});}catch(err){}}

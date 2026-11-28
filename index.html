@@ -996,7 +996,7 @@ $('#sndFiles').addEventListener('click',async e=>{const b=e.target.closest('[dat
 
 // ---------- translations ----------
 function missingNames(){const seen=new Map();for(const s of P.segs)if(s.kind==='block'&&!s.custom)for(const b of s.body)if(b.key==='BaseType'){const o=splitOp(b.rest);if(o.op!=='==')continue;for(const v of o.vals)if(!KOBASE[v]&&!/[가-힣]/.test(v)&&!seen.has(v))seen.set(v,s.section);}return seen;}
-function updateKoCnt(){if(!P)return;const M=missingNames();const done=[...M.keys()].filter(k=>S.koExtra[k]).length;$('#koCnt').textContent=`${done}/${M.size}`;}
+function updateKoCnt(){if(!P)return;const M=missingNames();const done=[...M.keys()].filter(k=>S.koExtra[k]).length;$('#koCnt').textContent=`${done}/${M.size}`;const tb=document.querySelector('#tabs [data-t="ko"]');tb.hidden=M.size===0;if(M.size===0&&tab==='ko')showTab('view');}
 const poedb=en=>'https://poedb.tw/kr/'+encodeURIComponent(en.replace(/['’]/g,'').replace(/\s+/g,'_')).replace(/%2C/g,',');
 function renderKo(){
   const M=missingNames();const g={};for(const [v,sec] of M)(g[sec]=g[sec]||[]).push(v);

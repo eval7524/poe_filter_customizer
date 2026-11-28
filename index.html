@@ -17,8 +17,9 @@
 :root{color-scheme:dark;--bg:#13110e;--panel:#1c1915;--panel2:#24201a;--edge:#5c4a30;--edge2:#3a3024;--ink:#e9e1d2;--dim:#a99c84;--gold:#d8c29a;--acc:#c8463a;--ok:#6fae6a;--warn:#e0a63c}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Noto Serif KR",serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-ui,"Noto Sans KR"),"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font-family:inherit}
+h1,h2{font-family:var(--f-title,"Noto Serif KR"),"Noto Serif KR",serif;letter-spacing:-.02em;line-height:1.1;margin:0}
 h1{font-size:clamp(24px,3vw,34px);color:var(--gold)}
 h2{font-size:22px;color:var(--gold);margin-bottom:12px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
@@ -40,7 +41,7 @@ label{font-size:14px;color:var(--dim)}
 .gcap{position:absolute;left:max(3vw,16px);top:14px;font-size:13px;color:var(--dim);z-index:1}
 .drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
 .beam{position:absolute;bottom:100%;width:4px;height:40px;border-radius:2px;filter:blur(1px);opacity:.9}
-.lbl{display:inline-block;padding:2px 9px;border:2px solid transparent;white-space:nowrap;font-weight:500;max-width:min(80vw,420px);overflow:hidden;text-overflow:ellipsis}
+.lbl{font-family:var(--f-label,inherit),var(--f-ui,"Noto Sans KR"),sans-serif;display:inline-block;padding:2px 9px;border:2px solid transparent;white-space:nowrap;font-weight:500;max-width:min(80vw,420px);overflow:hidden;text-overflow:ellipsis}
 .lbl.hid{opacity:.35;text-decoration:line-through}
 .dropmeta{font-size:13px;color:var(--dim);display:flex;gap:6px;align-items:center}
 .ico{width:14px;height:14px;flex:none}
@@ -102,7 +103,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .shead:hover{background:#221d16}
 .arrow{color:var(--gold);transition:transform .15s;display:inline-block;width:14px}
 .sec.open .arrow{transform:rotate(90deg)}
-.stitle{font-family:"Noto Serif KR",serif;font-size:19px;color:var(--gold);font-weight:700}
+.stitle{font-family:var(--f-title,"Noto Serif KR"),"Noto Serif KR",serif;font-size:19px;color:var(--gold);font-weight:700}
 .smeta{font-size:14px;color:var(--dim)}
 .minis{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;align-items:center}
 .minis .lbl{font-size:13px!important;padding:1px 7px;max-width:150px}
@@ -168,6 +169,8 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .dopt span{font-size:14px;color:var(--dim);line-height:1.45}
 .dopt.danger b{color:#ff8b7d}
 .dopt.danger:hover{border-color:#ff8b7d}
+.fprev{margin-top:14px;padding:14px;border-radius:6px;background:radial-gradient(ellipse at 30% 40%,#2c261e 0,#16130f 70%);border:1px solid var(--edge2);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fp-ui{width:100%;font-size:15px;color:var(--ink)}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 @media(prefers-reduced-motion:no-preference){.drop{animation:fall .35s ease-out both}@keyframes fall{from{transform:translateY(-14px);opacity:0}}}
 @media(max-width:600px){.gitems{gap:28px 14px;padding-top:48px}.list .item{grid-template-columns:1fr}td,th{font-size:13px;padding:6px 4px}}
@@ -180,6 +183,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <div class="row">
     <label class="btn" for="fileIn" style="display:inline-flex;align-items:center">필터 열기</label>
     <input type="file" id="fileIn" accept=".filter,.txt" hidden>
+    <button id="fontBtn" title="글꼴 바꾸기">글꼴</button>
     <button id="resetBtn" hidden>초기화</button>
     <button id="undoBtn" disabled>되돌리기</button>
     <button class="pri" id="exportBtn" disabled aria-haspopup="menu">저장 ▾</button>
@@ -294,6 +298,19 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   한글 아이템 이름: <a href="https://github.com/SnosMe/awakened-poe-trade" style="color:var(--gold)">Awakened PoE Trade</a> 데이터 (MIT 라이선스, © Alexander Drozdov), 일부는 <a href="https://poedb.tw/kr" style="color:var(--gold)">poedb.tw</a>에서 확인.</p></footer>
 </main>
 <aside id="log" class="log" hidden aria-label="방금 한 작업"></aside>
+<div class="dlgbg" id="fontDlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fdT" style="width:min(560px,100%)">
+  <h2 id="fdT">글꼴</h2>
+  <p class="hint" style="margin-top:0">고른 글꼴은 이 브라우저에만 저장돼요. 글꼴 파일을 올려도 어디에도 업로드되지 않아요.</p>
+  <div class="grid" style="grid-template-columns:1fr">
+   <div class="f"><label for="fUi">화면 글자 (메뉴·설명·아이템 칩)</label><select id="fUi"></select></div>
+   <div class="f"><label for="fLabel">아이템 라벨 미리보기 (게임에서 보이는 라벨)</label><select id="fLabel"></select></div>
+   <div class="f"><label for="fTitle">제목</label><select id="fTitle"></select></div>
+  </div>
+  <div id="fLocalBox" class="f" style="margin-top:12px" hidden><label for="fLocal">내 컴퓨터에 설치된 글꼴 이름</label><div class="row" style="flex-wrap:nowrap"><input id="fLocal" placeholder="예: 맑은 고딕, 나눔명조, Fontin SmallCaps" style="flex:1;min-width:0"><button class="sm" id="fLocalOk">적용</button></div><p class="hint" style="margin:4px 0 0">글꼴 이름을 정확히 적어야 해요. 미리보기가 안 바뀌면 이름이 다르거나 설치되지 않은 거예요.</p></div>
+  <div class="f" style="margin-top:12px"><label>글꼴 파일 올리기 (.ttf .otf .woff .woff2)</label><div class="row"><label class="btn" for="fFile" style="display:inline-flex;align-items:center">파일 고르기</label><input type="file" id="fFile" accept=".ttf,.otf,.woff,.woff2,font/*" hidden><span class="hint" id="fFileInfo"></span></div></div>
+  <div class="fprev" id="fPrev"><div class="fp-ui">화폐 › 일반 화폐 · 1티어 · 아이템 28개</div><span class="lbl" style="font-size:24px;color:#0000ff;background:#fff;border-color:#0000ff">칼란드라의 거울</span> <span class="lbl" style="font-size:19px;color:#ffff77;background:rgba(0,0,0,.72)">신성한 오브</span></div>
+  <div class="row" style="justify-content:space-between;margin-top:14px"><button id="fReset" class="sm">기본으로</button><button class="pri" id="fClose">닫기</button></div>
+</div></div>
 <div class="dlgbg" id="saveDlg" hidden><form class="dlg" role="dialog" aria-modal="true" aria-labelledby="svT" id="saveForm">
   <h2 id="svT">다른 이름으로 저장</h2>
   <div class="f"><label for="saveName">파일 이름</label><div class="row" style="flex-wrap:nowrap"><input id="saveName" style="flex:1;min-width:0" autocomplete="off"><span class="hint">.filter</span></div></div>
@@ -1046,6 +1063,34 @@ function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{commi
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const eb=$('#emptyBox');document.addEventListener('dragover',e=>{e.preventDefault();eb.classList.add('over');});document.addEventListener('dragleave',()=>eb.classList.remove('over'));
 document.addEventListener('drop',e=>{e.preventDefault();eb.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&/\.json$/i.test(f.name))readJson(f);else readFile(f);});
+
+// ---------- fonts ----------
+const GFONTS=[['Noto Sans KR','본고딕 (기본)'],['Noto Serif KR','본명조'],['Gowun Batang','고운바탕'],['Nanum Myeongjo','나눔명조'],['Song Myung','송명'],['Gowun Dodum','고운돋움'],['Nanum Gothic','나눔고딕'],['IBM Plex Sans KR','IBM Plex Sans KR'],['Hahmlet','함렛'],['Cinzel','Cinzel (영문만)']];
+let FONT=(()=>{try{return JSON.parse(LS.get('dfe-font')||'{}')}catch(e){return {}}})();// {ui,label,title}: {kind:'g'|'local'|'file', name}
+const loadedG=new Set(['Noto Sans KR','Noto Serif KR']);
+function loadGoogle(n){if(loadedG.has(n))return;loadedG.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@400;700&display=swap';document.head.appendChild(l);}
+let fileFontName=null;
+async function loadFileFont(blob){try{const buf=await blob.arrayBuffer();const ff=new FontFace('UserFontFile',buf);await ff.load();document.fonts.add(ff);fileFontName='UserFontFile';return true;}catch(e){return false;}}
+function famOf(f){if(!f||!f.kind)return null;if(f.kind==='g'){loadGoogle(f.name);return `"${f.name}"`;}if(f.kind==='local')return `"${f.name.replace(/"/g,'')}"`;if(f.kind==='file')return fileFontName?'"UserFontFile"':null;return null;}
+function applyFonts(){const r=document.documentElement.style;for(const [k,v] of [['ui','--f-ui'],['label','--f-label'],['title','--f-title']]){const f=famOf(FONT[k]);if(f)r.setProperty(v,f);else r.removeProperty(v);}}
+function fontOptions(cur){const v=cur?(cur.kind==='g'?'g:'+cur.name:cur.kind):'';
+  return `<option value="">기본</option><optgroup label="웹 글꼴">${GFONTS.map(([n,l])=>`<option value="g:${esc(n)}" ${v==='g:'+n?'selected':''}>${esc(l)}</option>`).join('')}</optgroup><optgroup label="내 글꼴"><option value="local" ${v==='local'?'selected':''}>내 컴퓨터에 설치된 글꼴${cur&&cur.kind==='local'?': '+esc(cur.name):''}</option><option value="file" ${v==='file'?'selected':''} ${fileFontName?'':'disabled'}>올린 글꼴 파일${fileFontName?'':' (먼저 파일을 올려 주세요)'}</option></optgroup>`;}
+function renderFontDlg(){for(const [id,k] of [['fUi','ui'],['fLabel','label'],['fTitle','title']])$('#'+id).innerHTML=fontOptions(FONT[k]);$('#fLocalBox').hidden=!['ui','label','title'].some(k=>FONT[k]&&FONT[k].kind==='local');const lc=['ui','label','title'].map(k=>FONT[k]).find(f=>f&&f.kind==='local');if(lc)$('#fLocal').value=lc.name;}
+function saveFont(){LS.set('dfe-font',JSON.stringify(FONT));applyFonts();}
+document.addEventListener('change',e=>{const m={fUi:'ui',fLabel:'label',fTitle:'title'}[e.target.id];if(!m)return;const v=e.target.value;
+  if(!v)delete FONT[m];else if(v.startsWith('g:'))FONT[m]={kind:'g',name:v.slice(2)};else if(v==='local'){FONT[m]={kind:'local',name:($('#fLocal').value||'').trim()||'맑은 고딕'};}else if(v==='file')FONT[m]={kind:'file'};
+  saveFont();renderFontDlg();if(v==='local')$('#fLocal').focus();});
+$('#fLocalOk').onclick=()=>{const n=$('#fLocal').value.trim();if(!n)return;for(const k of ['ui','label','title'])if(FONT[k]&&FONT[k].kind==='local')FONT[k].name=n;saveFont();renderFontDlg();toast(`"${n}" 글꼴을 적용했어요.`);};
+$('#fLocal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#fLocalOk').click();}});
+$('#fFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!(await loadFileFont(f))){toast('글꼴 파일을 읽지 못했어요.');return;}await HDB.put('font',f).catch(()=>{});$('#fFileInfo').textContent=f.name;
+  if(!FONT.ui&&!FONT.label){FONT.ui={kind:'file'};FONT.label={kind:'file'};}saveFont();renderFontDlg();toast(`${f.name} 글꼴을 올렸어요.`);};
+$('#fontBtn').onclick=()=>{renderFontDlg();$('#fontDlg').hidden=false;$('#fUi').focus();};
+$('#fClose').onclick=()=>{$('#fontDlg').hidden=true;};
+$('#fReset').onclick=()=>{FONT={};saveFont();renderFontDlg();toast('기본 글꼴로 돌렸어요.');};
+$('#fontDlg').addEventListener('click',e=>{if(e.target.id==='fontDlg')$('#fontDlg').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fontDlg').hidden)$('#fontDlg').hidden=true;});
+setTimeout(async()=>{try{const b=await HDB.get('font');if(b){await loadFileFont(b);$('#fFileInfo').textContent=b.name||'올린 글꼴';}}catch(e){}applyFonts();},0);
+applyFonts();
 
 // ---------- reset ----------
 function closeFilter(){P=null;panelItem=null;$('#itemPanel').innerHTML='';LS.del('dfe-base');LS.del('dfe-name');

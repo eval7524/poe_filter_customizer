@@ -300,7 +300,9 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 <aside id="log" class="log" hidden aria-label="방금 한 작업"></aside>
 <div class="dlgbg" id="fontDlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fdT" style="width:min(560px,100%)">
   <h2 id="fdT">글꼴</h2>
-  <p class="hint" style="margin-top:0">고른 글꼴은 이 브라우저에만 저장돼요. 글꼴 파일을 올려도 어디에도 업로드되지 않아요.</p>
+  <p class="hint" style="margin-top:0">게임처럼 보이게 하려면 <b>게임 글꼴</b>을 고르세요. 윈도우 글꼴 폴더의 Spoqa Han Sans Neo / Noto Sans CJK TC 자리에 덮어씌운 글꼴이 그대로 쓰여요. 고른 글꼴은 이 브라우저에만 저장돼요.</p>
+  <div class="row" style="margin-bottom:6px"><button class="sm" id="fGameAll">전부 게임 글꼴로</button><button class="sm" id="fPcPick" hidden>내 PC 글꼴 목록에서 고르기</button></div>
+  <div id="fPcBox" class="f" hidden><label for="fPcSel">내 PC 글꼴</label><select id="fPcSel"></select><p class="hint" style="margin:4px 0 0">고르면 그 글꼴 파일을 그대로 가져와 화면 글자와 라벨에 써요. 게임 글꼴 이름(Spoqa / Noto Sans CJK TC)이 맨 위에 있어요.</p></div>
   <div class="grid" style="grid-template-columns:1fr">
    <div class="f"><label for="fUi">화면 글자 (메뉴·설명·아이템 칩)</label><select id="fUi"></select></div>
    <div class="f"><label for="fLabel">아이템 라벨 미리보기 (게임에서 보이는 라벨)</label><select id="fLabel"></select></div>
@@ -1071,19 +1073,28 @@ const loadedG=new Set(['Noto Sans KR','Noto Serif KR']);
 function loadGoogle(n){if(loadedG.has(n))return;loadedG.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@400;700&display=swap';document.head.appendChild(l);}
 let fileFontName=null;
 async function loadFileFont(blob){try{const buf=await blob.arrayBuffer();const ff=new FontFace('UserFontFile',buf);await ff.load();document.fonts.add(ff);fileFontName='UserFontFile';return true;}catch(e){return false;}}
-function famOf(f){if(!f||!f.kind)return null;if(f.kind==='g'){loadGoogle(f.name);return `"${f.name}"`;}if(f.kind==='local')return `"${f.name.replace(/"/g,'')}"`;if(f.kind==='file')return fileFontName?'"UserFontFile"':null;return null;}
+function famOf(f){if(!f||!f.kind)return null;if(f.kind==='game')return '"Spoqa Han Sans Neo","Noto Sans CJK TC"';if(f.kind==='g'){loadGoogle(f.name);return `"${f.name}"`;}if(f.kind==='local')return `"${f.name.replace(/"/g,'')}"`;if(f.kind==='file')return fileFontName?'"UserFontFile"':null;return null;}
 function applyFonts(){const r=document.documentElement.style;for(const [k,v] of [['ui','--f-ui'],['label','--f-label'],['title','--f-title']]){const f=famOf(FONT[k]);if(f)r.setProperty(v,f);else r.removeProperty(v);}}
 function fontOptions(cur){const v=cur?(cur.kind==='g'?'g:'+cur.name:cur.kind):'';
-  return `<option value="">기본</option><optgroup label="웹 글꼴">${GFONTS.map(([n,l])=>`<option value="g:${esc(n)}" ${v==='g:'+n?'selected':''}>${esc(l)}</option>`).join('')}</optgroup><optgroup label="내 글꼴"><option value="local" ${v==='local'?'selected':''}>내 컴퓨터에 설치된 글꼴${cur&&cur.kind==='local'?': '+esc(cur.name):''}</option><option value="file" ${v==='file'?'selected':''} ${fileFontName?'':'disabled'}>올린 글꼴 파일${fileFontName?'':' (먼저 파일을 올려 주세요)'}</option></optgroup>`;}
+  return `<option value="">기본</option><option value="game" ${v==='game'?'selected':''}>게임 글꼴 (Spoqa Han Sans Neo / Noto Sans CJK TC)</option><optgroup label="웹 글꼴">${GFONTS.map(([n,l])=>`<option value="g:${esc(n)}" ${v==='g:'+n?'selected':''}>${esc(l)}</option>`).join('')}</optgroup><optgroup label="내 글꼴"><option value="local" ${v==='local'?'selected':''}>내 컴퓨터에 설치된 글꼴${cur&&cur.kind==='local'?': '+esc(cur.name):''}</option><option value="file" ${v==='file'?'selected':''} ${fileFontName?'':'disabled'}>올린 글꼴 파일${fileFontName?'':' (먼저 파일을 올려 주세요)'}</option></optgroup>`;}
 function renderFontDlg(){for(const [id,k] of [['fUi','ui'],['fLabel','label'],['fTitle','title']])$('#'+id).innerHTML=fontOptions(FONT[k]);$('#fLocalBox').hidden=!['ui','label','title'].some(k=>FONT[k]&&FONT[k].kind==='local');const lc=['ui','label','title'].map(k=>FONT[k]).find(f=>f&&f.kind==='local');if(lc)$('#fLocal').value=lc.name;}
 function saveFont(){LS.set('dfe-font',JSON.stringify(FONT));applyFonts();}
 document.addEventListener('change',e=>{const m={fUi:'ui',fLabel:'label',fTitle:'title'}[e.target.id];if(!m)return;const v=e.target.value;
-  if(!v)delete FONT[m];else if(v.startsWith('g:'))FONT[m]={kind:'g',name:v.slice(2)};else if(v==='local'){FONT[m]={kind:'local',name:($('#fLocal').value||'').trim()||'맑은 고딕'};}else if(v==='file')FONT[m]={kind:'file'};
+  if(!v)delete FONT[m];else if(v.startsWith('g:'))FONT[m]={kind:'g',name:v.slice(2)};else if(v==='local'){FONT[m]={kind:'local',name:($('#fLocal').value||'').trim()||'맑은 고딕'};}else if(v==='file')FONT[m]={kind:'file'};else if(v==='game')FONT[m]={kind:'game'};
   saveFont();renderFontDlg();if(v==='local')$('#fLocal').focus();});
 $('#fLocalOk').onclick=()=>{const n=$('#fLocal').value.trim();if(!n)return;for(const k of ['ui','label','title'])if(FONT[k]&&FONT[k].kind==='local')FONT[k].name=n;saveFont();renderFontDlg();toast(`"${n}" 글꼴을 적용했어요.`);};
 $('#fLocal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#fLocalOk').click();}});
 $('#fFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!(await loadFileFont(f))){toast('글꼴 파일을 읽지 못했어요.');return;}await HDB.put('font',f).catch(()=>{});$('#fFileInfo').textContent=f.name;
   if(!FONT.ui&&!FONT.label){FONT.ui={kind:'file'};FONT.label={kind:'file'};}saveFont();renderFontDlg();toast(`${f.name} 글꼴을 올렸어요.`);};
+$('#fGameAll').onclick=()=>{FONT={ui:{kind:'game'},label:{kind:'game'},title:{kind:'game'}};saveFont();renderFontDlg();toast('전부 게임 글꼴로 바꿨어요. 미리보기가 게임과 같은지 확인해 보세요.');};
+let PCF=null;
+$('#fPcPick').hidden=typeof window.queryLocalFonts!=='function';
+$('#fPcPick').onclick=async()=>{try{const list=await window.queryLocalFonts();PCF=list;const fams=new Map();for(const f of list){if(!fams.has(f.family))fams.set(f.family,[]);fams.get(f.family).push(f);}
+    const pri=n=>/spoqa han sans neo|noto sans cjk tc/i.test(n)?0:1;const names=[...fams.keys()].sort((a,b)=>pri(a)-pri(b)||a.localeCompare(b,'ko'));
+    $('#fPcSel').innerHTML='<option value="">글꼴을 고르세요</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}${pri(n)?'':' (게임 글꼴)'}</option>`).join('');$('#fPcBox').hidden=false;$('#fPcSel').focus();}
+  catch(e){toast('글꼴 목록을 볼 수 없어요. 브라우저가 허용하지 않았어요.');}};
+$('#fPcSel').onchange=async()=>{const fam=$('#fPcSel').value;if(!fam||!PCF)return;const cand=PCF.filter(f=>f.family===fam);const f=cand.find(x=>/regular|normal|medium/i.test(x.style))||cand[0];
+  try{const blob=await f.blob();if(!(await loadFileFont(blob))){toast('그 글꼴을 읽지 못했어요.');return;}await HDB.put('font',new File([blob],fam+'.font')).catch(()=>{});$('#fFileInfo').textContent=fam;FONT.ui={kind:'file'};FONT.label={kind:'file'};saveFont();renderFontDlg();toast(`"${fam}" 글꼴을 적용했어요.`);}catch(e){toast('그 글꼴을 가져오지 못했어요.');}};
 $('#fontBtn').onclick=()=>{renderFontDlg();$('#fontDlg').hidden=false;$('#fUi').focus();};
 $('#fClose').onclick=()=>{$('#fontDlg').hidden=true;};
 $('#fReset').onclick=()=>{FONT={};saveFont();renderFontDlg();toast('기본 글꼴로 돌렸어요.');};

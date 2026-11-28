@@ -171,6 +171,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .dopt.danger:hover{border-color:#ff8b7d}
 .fprev{margin-top:14px;padding:14px;border-radius:6px;background:radial-gradient(ellipse at 30% 40%,#2c261e 0,#16130f 70%);border:1px solid var(--edge2);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fp-ui{width:100%;font-size:15px;color:var(--ink)}
+.playb.playing,.x.playing{background:var(--gold);color:#1a140c;border-color:var(--gold)}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 @media(prefers-reduced-motion:no-preference){.drop{animation:fall .35s ease-out both}@keyframes fall{from{transform:translateY(-14px);opacity:0}}}
 @media(max-width:600px){.gitems{gap:28px 14px;padding-top:48px}.list .item{grid-template-columns:1fr}td,th{font-size:13px;padding:6px 4px}}
@@ -991,15 +992,29 @@ let SNDF={};// lowercased name -> {name,url}
 let sndPersist=true;
 function addSound(name,blob){const k=name.toLowerCase();if(SNDF[k])URL.revokeObjectURL(SNDF[k].url);SNDF[k]={name,url:URL.createObjectURL(blob)};}
 function soundTarget(snd){if(!snd)return null;const k=snd.file||snd.id;const m=S.sound.map[k];return m||(snd.file||null);}
-function playSound(file,vol){
+let PLAY=null;// {audio,btn,slider}
+function stopPlay(){if(!PLAY)return;try{PLAY.audio.pause();}catch(e){}if(PLAY.btn&&PLAY.btn.isConnected){PLAY.btn.textContent=PLAY.btn.textContent.replace(/^■/,'▶');PLAY.btn.classList.remove('playing');}PLAY=null;}
+function sliderVol(sl){return sl?+sl.value:null;}
+function playSound(file,vol,btn,slider){
+  if(PLAY&&btn&&PLAY.btn===btn){stopPlay();return;}
+  stopPlay();
   if(S.sound.mute){toast('지금 모든 알림 사운드가 꺼져 있어요.');return;}
   if(/^#\d+$/.test(file)){toast('게임 기본 사운드는 여기서 미리 들을 수 없어요.');return;}
   const f=S.sound.map[file]||file;const h=SNDF[f.toLowerCase()];
   if(!h){toast(`"${f}" 파일을 아직 안 올렸어요. 사운드 탭에서 올려 주세요.`);return;}
-  try{const a=new Audio(h.url);a.volume=Math.max(0,Math.min(1,(S.sound.vol||vol||300)/300));a.play().catch(()=>toast('재생하지 못했어요.'));}catch(err){toast('재생하지 못했어요.');}
+  try{const a=new Audio(h.url);const v=S.sound.vol||sliderVol(slider)||vol||300;a.volume=Math.max(0,Math.min(1,v/300));
+    PLAY={audio:a,btn,slider};if(btn){btn.textContent=btn.textContent.replace(/^▶/,'■');btn.classList.add('playing');}
+    a.addEventListener('ended',()=>{if(PLAY&&PLAY.audio===a)stopPlay();});
+    a.play().catch(()=>{stopPlay();toast('재생하지 못했어요.');});}catch(err){toast('재생하지 못했어요.');}
 }
-document.addEventListener('click',e=>{const ps=e.target.closest('[data-playsel]');if(ps){e.stopPropagation();const box=ps.closest('.f');const v=box.querySelector('[data-s="sfile"]').value;if(!v){toast('사운드를 먼저 고르세요.');return;}playSound(v,+box.querySelector('[data-s="svol"]').value||300);return;}
-  const b=e.target.closest('[data-play]');if(!b)return;e.stopPropagation();playSound(b.dataset.play,+b.dataset.vol||300);},true);
+// live volume while a sound is playing; replay on release so short alerts can be compared
+document.addEventListener('input',e=>{const t=e.target;if(!PLAY||PLAY.audio.paused)return;
+  if(t.id==='sndVol'&&$('#sndVolOn').checked){PLAY.audio.volume=Math.min(1,+t.value/300);}
+  else if(t===PLAY.slider&&!S.sound.vol){PLAY.audio.volume=Math.min(1,+t.value/300);}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-s="svol"]'))return;if(PLAY&&!PLAY.audio.paused&&PLAY.slider===t)return;
+  const box=t.closest('.f');const sel=box&&box.querySelector('[data-s="sfile"]');if(!sel||!sel.value)return;const pb=box.querySelector('[data-playsel]');playSound(sel.value,+t.value,pb,t);});
+document.addEventListener('click',e=>{const ps=e.target.closest('[data-playsel]');if(ps){e.stopPropagation();const box=ps.closest('.f');const v=box.querySelector('[data-s="sfile"]').value;if(!v){toast('사운드를 먼저 고르세요.');return;}playSound(v,+box.querySelector('[data-s="svol"]').value||300,ps,box.querySelector('[data-s="svol"]'));return;}
+  const b=e.target.closest('[data-play]');if(!b)return;e.stopPropagation();const host=b.closest('.card,.tier');playSound(b.dataset.play,+b.dataset.vol||300,b,host?host.querySelector('[data-s="svol"]'):null);},true);
 $('#sndIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;for(const f of fs){addSound(f.name,f);n++;if(sndPersist)await SDB.put(f.name,f).catch(()=>{sndPersist=false;});}
   toast(`사운드 ${n}개를 올렸어요.`+(sndPersist?'':' (이 브라우저에 저장할 수 없어서 새로고침하면 다시 올려야 해요)'));renderSounds();};
 function renderSoundFiles(){

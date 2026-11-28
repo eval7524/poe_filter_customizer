@@ -1007,12 +1007,10 @@ function playSound(file,vol,btn,slider){
     a.addEventListener('ended',()=>{if(PLAY&&PLAY.audio===a)stopPlay();});
     a.play().catch(()=>{stopPlay();toast('재생하지 못했어요.');});}catch(err){toast('재생하지 못했어요.');}
 }
-// live volume while a sound is playing; replay on release so short alerts can be compared
+// live volume while a sound is playing
 document.addEventListener('input',e=>{const t=e.target;if(!PLAY||PLAY.audio.paused)return;
   if(t.id==='sndVol'&&$('#sndVolOn').checked){PLAY.audio.volume=Math.min(1,+t.value/300);}
   else if(t===PLAY.slider&&!S.sound.vol){PLAY.audio.volume=Math.min(1,+t.value/300);}},true);
-document.addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-s="svol"]'))return;if(PLAY&&!PLAY.audio.paused&&PLAY.slider===t)return;
-  const box=t.closest('.f');const sel=box&&box.querySelector('[data-s="sfile"]');if(!sel||!sel.value)return;const pb=box.querySelector('[data-playsel]');playSound(sel.value,+t.value,pb,t);});
 document.addEventListener('click',e=>{const ps=e.target.closest('[data-playsel]');if(ps){e.stopPropagation();const box=ps.closest('.f');const v=box.querySelector('[data-s="sfile"]').value;if(!v){toast('사운드를 먼저 고르세요.');return;}playSound(v,+box.querySelector('[data-s="svol"]').value||300,ps,box.querySelector('[data-s="svol"]'));return;}
   const b=e.target.closest('[data-play]');if(!b)return;e.stopPropagation();const host=b.closest('.card,.tier');playSound(b.dataset.play,+b.dataset.vol||300,b,host?host.querySelector('[data-s="svol"]'):null);},true);
 $('#sndIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;for(const f of fs){addSound(f.name,f);n++;if(sndPersist)await SDB.put(f.name,f).catch(()=>{sndPersist=false;});}

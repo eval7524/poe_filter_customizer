@@ -175,6 +175,9 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .icolab{display:flex;align-items:center;gap:8px;min-height:30px}
 .icoprev{flex:none;width:30px;height:30px;display:inline-grid;place-items:center;border:1px solid var(--edge2);border-radius:5px;background:radial-gradient(circle,#1d2a1d 0,#0b0a08 70%)}
 .icon-none{font-size:10px;color:var(--dim)}
+.danger-btn{background:#7a2a22;border-color:#c0574a}
+.danger-btn:hover{background:#933329}
+.ovname{color:var(--gold);overflow-wrap:anywhere}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 @media(prefers-reduced-motion:no-preference){.drop{animation:fall .35s ease-out both}@keyframes fall{from{transform:translateY(-14px);opacity:0}}}
 @media(max-width:600px){.gitems{gap:28px 14px;padding-top:48px}.list .item{grid-template-columns:1fr}td,th{font-size:13px;padding:6px 4px}}
@@ -316,6 +319,11 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <div class="f" style="margin-top:12px"><label>글꼴 파일 올리기 (.ttf .otf .woff .woff2)</label><div class="row"><label class="btn" for="fFile" style="display:inline-flex;align-items:center">파일 고르기</label><input type="file" id="fFile" accept=".ttf,.otf,.woff,.woff2,font/*" hidden><span class="hint" id="fFileInfo"></span></div></div>
   <div class="fprev" id="fPrev"><div class="fp-ui">화폐 › 일반 화폐 · 1티어 · 아이템 28개</div><span class="lbl" style="font-size:24px;color:#0000ff;background:#fff;border-color:#0000ff">칼란드라의 거울</span> <span class="lbl" style="font-size:19px;color:#ffff77;background:rgba(0,0,0,.72)">신성한 오브</span></div>
   <div class="row" style="justify-content:space-between;margin-top:14px"><button id="fReset" class="sm">기본으로</button><button class="pri" id="fClose">닫기</button></div>
+</div></div>
+<div class="dlgbg" id="ovDlg" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="ovT" aria-describedby="ovB">
+  <h2 id="ovT">기존 파일을 덮어쓸까요?</h2>
+  <div id="ovB"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button id="ovNo">취소</button><button class="pri danger-btn" id="ovYes">덮어쓰기</button></div>
 </div></div>
 <div class="dlgbg" id="saveDlg" hidden><form class="dlg" role="dialog" aria-modal="true" aria-labelledby="svT" id="saveForm">
   <h2 id="svT">다른 이름으로 저장</h2>
@@ -1173,10 +1181,11 @@ const HDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=i
 const canPickDir=()=>!IN_CLAUDE&&typeof window.showDirectoryPicker==='function';
 async function dirPerm(h){const o={mode:'readwrite'};try{if((await h.queryPermission(o))==='granted')return true;return (await h.requestPermission(o))==='granted';}catch(e){return false;}}
 async function pickDir(){try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});renderDesk();toast(`"${h.name}" 폴더를 연결했어요.`);return true;}catch(e){if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');return false;}}
-async function dirSave(fname){
+async function dirSave(fname,mode){
   if(!DIRH&&!(await pickDir()))return;
   if(!(await dirPerm(DIRH))){toast('폴더에 저장할 권한이 없어요. 다시 연결해 주세요.');return;}
   try{let existed=true;try{await DIRH.getFileHandle(fname);}catch(e){existed=false;}
+    if(existed&&mode&&!(await askOverwrite(fname,mode,DIRH.name+' 폴더'))){toast('저장을 취소했어요.');return;}
     const fh=await DIRH.getFileHandle(fname,{create:true});const wr=await fh.createWritable();await wr.write(buildOut());await wr.close();
     const t=new Date();lastSave=`${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}에 ${fname} ${existed?'덮어씀':'저장함'}`;if($('#deskStat'))$('#deskStat').textContent=lastSave;
     toast(`${DIRH.name} 폴더에 ${fname} ${existed?'덮어썼어요':'저장했어요'}. 게임에서 필터를 새로고침하세요.`);}catch(e){toast('저장하지 못했어요: '+(e&&e.message||e));}
@@ -1224,11 +1233,11 @@ function renderDesk(){
   else if(deskInstall==='installed'){card.hidden=false;body.innerHTML='<p class="hint" style="margin:0">이 컴퓨터에 앱이 설치돼 있어요. 설치된 "POE 한글 필터 편집기" 앱을 열면 게임 폴더에 바로 저장할 수 있어요.</p>';}
   else card.hidden=true;
 }
-async function deskSave(fname){fname=fname||outFile();
+async function deskSave(fname,mode){fname=fname||outFile();
   if(!P)return;const inp=$('#poeDir');let dir=(inp&&inp.value.trim())||poeDir;
   try{if(!dir){dir=await findPoeDir();if(!dir){toast('게임 폴더를 찾지 못했어요. 경로를 직접 적어 주세요.');showTab('backup');return;}poeDir=dir;LS.set('dfe-poedir',dir);}
     if(!(await DESK.fs.exists(dir))){toast('그 폴더가 없어요: '+dir);showTab('backup');return;}
-    const path=joinPath(dir,fname);const existed=await DESK.fs.exists(path).catch(()=>false);await DESK.fs.writeFile(path,buildOut(),'utf8');
+    const path=joinPath(dir,fname);const existed=await DESK.fs.exists(path).catch(()=>false);if(existed&&mode&&!(await askOverwrite(fname,mode,dir))){toast('저장을 취소했어요.');return;}await DESK.fs.writeFile(path,buildOut(),'utf8');
     const t=new Date();lastSave=`${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}에 ${fname} ${existed?'덮어씀':'저장함'}`;poeDir=dir;LS.set('dfe-poedir',dir);
     if($('#deskStat'))$('#deskStat').textContent=lastSave;toast(`${fname} ${existed?'덮어썼어요':'저장했어요'}. 게임에서 필터를 새로고침하세요.`);
   }catch(e){toast(deskErr(e));}
@@ -1248,6 +1257,15 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='poeDir'){poeDir=e.target.value.trim();LS.set('dfe-poedir',poeDir);}});
 $('#outName').addEventListener('input',()=>{if(hasFs()&&$('#deskBody b'))$('#deskBody b').textContent=outFile();});
 const SAVEM=document.createElement('div');SAVEM.className='menu';SAVEM.hidden=true;SAVEM.setAttribute('role','menu');document.body.appendChild(SAVEM);
+let ovResolve=null;
+function askOverwrite(fname,mode,where){return new Promise(res=>{ovResolve=res;
+  $('#ovT').textContent=mode==='as'?'같은 이름의 파일이 이미 있어요':'기존 파일을 덮어쓸까요?';
+  $('#ovB').innerHTML=`<p style="margin:0 0 8px"><b class="ovname">${esc(fname)}</b>${where?` <span class="hint">(${esc(where)})</span>`:''}</p><p style="margin:0">이 파일을 지금 편집한 내용으로 바꿔요. <b style="color:#ff8b7d">덮어쓴 뒤에는 원래 파일로 되돌릴 수 없어요.</b></p><p class="hint" style="margin:8px 0 0">원본을 남겨 두려면 취소하고 "다른 이름으로 저장"을 쓰세요. 편집기 안의 "방금 한 작업" 되돌리기로도 파일은 돌아오지 않아요.</p>`;
+  $('#ovDlg').hidden=false;$('#ovNo').focus();});}
+function closeOv(v){$('#ovDlg').hidden=true;const r=ovResolve;ovResolve=null;if(r)r(v);}
+$('#ovNo').onclick=()=>closeOv(false);$('#ovYes').onclick=()=>closeOv(true);
+$('#ovDlg').addEventListener('click',e=>{if(e.target.id==='ovDlg')closeOv(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ovDlg').hidden)closeOv(false);});
 const FH={};// fname -> FileSystemFileHandle picked this session
 const cleanName=n=>(n||'').trim().replace(/\.(filter|txt)$/i,'').replace(/[\\/:*?"<>|]/g,'_');
 function openSaveMenu(){
@@ -1256,13 +1274,13 @@ function openSaveMenu(){
   const rc=$('#exportBtn').getBoundingClientRect();SAVEM.hidden=false;SAVEM.style.top=(rc.bottom+scrollY+4)+'px';SAVEM.style.left=Math.max(8,rc.right+scrollX-SAVEM.offsetWidth)+'px';SAVEM.querySelector('button').focus();
 }
 function closeSaveMenu(){SAVEM.hidden=true;}
-async function saveAsName(fname){
-  if(hasFs())return deskSave(fname);
-  if(canPickDir())return dirSave(fname);
+async function saveAsName(fname,mode){
+  if(hasFs())return deskSave(fname,mode);
+  if(canPickDir())return dirSave(fname,mode);
   const text=buildOut();
   // 1) a handle picked earlier this session: write straight to that .filter file
   const prev=FH[fname.toLowerCase()];
-  if(prev){try{const wr=await prev.createWritable();await wr.write(text);await wr.close();toast(`${prev.name} 덮어썼어요. 게임에서 필터를 새로고침하세요.`);return;}catch(e){delete FH[fname.toLowerCase()];}}
+  if(prev){if(mode&&!(await askOverwrite(prev.name,mode))){toast('저장을 취소했어요.');return;}try{const wr=await prev.createWritable();await wr.write(text);await wr.close();toast(`${prev.name} 덮어썼어요. 게임에서 필터를 새로고침하세요.`);return;}catch(e){delete FH[fname.toLowerCase()];}}
   // 2) the browser's own save dialog, where the page is allowed to open it (Chrome/Edge, page opened on its own)
   if(typeof window.showSaveFilePicker==='function'){try{const h=await window.showSaveFilePicker({suggestedName:fname,types:[{description:'Path of Exile 필터',accept:{'text/plain':['.filter']}}]});const wr=await h.createWritable();await wr.write(text);await wr.close();FH[h.name.toLowerCase()]=h;FH[fname.toLowerCase()]=h;toast(`${h.name} 저장했어요. 게임에서 필터를 새로고침하세요.`);return;}catch(e){if(e&&e.name==='AbortError'){toast('저장을 취소했어요.');return;}}}
   // 3) fallback: plain .filter download outside Claude, zip inside it
@@ -1271,14 +1289,14 @@ async function saveAsName(fname){
 }
 SAVEM.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;e.preventDefault();closeSaveMenu();
   if(b.dataset.sv==='more')return showTab('backup');
-  if(b.dataset.sv==='over')return saveAsName(fileName.replace(/\.txt$/i,'.filter').replace(/^([^.]*)$/,'$1.filter'));
+  if(b.dataset.sv==='over')return saveAsName(fileName.replace(/\.txt$/i,'.filter').replace(/^([^.]*)$/,'$1.filter'),'over');
   $('#saveName').value=base();$('#saveWhere').textContent=hasFs()?`게임 폴더(${poeDir||'자동으로 찾기'})에 저장해요. 같은 이름의 파일이 있으면 새 내용으로 바뀌어요.`:DIRH?`${DIRH.name} 폴더에 저장해요. 같은 이름의 파일이 있으면 새 내용으로 바뀌어요.`:canPickDir()?'게임 폴더를 고르는 창이 뜨면 Path of Exile 폴더를 골라 주세요. 다음부터는 바로 저장돼요.':IN_CLAUDE?'zip 파일로 내려받아요. 압축을 풀어서 Path of Exile 폴더에 넣으세요.':'.filter 파일로 내려받아요. Path of Exile 폴더에 넣으세요.';$('#saveDlg').hidden=false;$('#saveName').focus();$('#saveName').select();});
 document.addEventListener('mousedown',e=>{if(!SAVEM.hidden&&!SAVEM.contains(e.target)&&e.target.id!=='exportBtn')closeSaveMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!SAVEM.hidden)closeSaveMenu();if(!$('#saveDlg').hidden)$('#saveDlg').hidden=true;}});
 $('#exportBtn').onclick=()=>{if(SAVEM.hidden)openSaveMenu();else closeSaveMenu();};
 $('#svCancel').onclick=()=>{$('#saveDlg').hidden=true;};
 $('#saveDlg').addEventListener('click',e=>{if(e.target.id==='saveDlg')$('#saveDlg').hidden=true;});
-$('#saveForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('#saveName').value);if(!n){toast('파일 이름을 적어 주세요.');return;}$('#outName').value=n;updateZipName();$('#saveDlg').hidden=true;saveAsName(n+'.filter');});
+$('#saveForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('#saveName').value);if(!n){toast('파일 이름을 적어 주세요.');return;}$('#outName').value=n;updateZipName();$('#saveDlg').hidden=true;saveAsName(n+'.filter','as');});
 initDesk();
 $('#dlJson').onclick=()=>saveFile('poe-filter-settings.json',JSON.stringify(S,null,2));
 function readJson(f){const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!Array.isArray(o.rules)||typeof o.ov!=='object')throw new Error('형식이 달라요');commit('설정 불러오기');S={rules:o.rules,ov:o.ov||{},mv:o.mv||{},sound:Object.assign({map:{},vol:null,mute:false},o.sound||{}),koExtra:o.koExtra||{}};applyKo();if(P)indexBase();normalizeRules();updateKoCnt();changed();showTab(tab);toast('설정을 불러왔어요.');}catch(e){toast('설정 파일을 읽지 못했어요: '+e.message);}};rd.readAsText(f);}

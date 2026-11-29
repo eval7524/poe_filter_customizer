@@ -201,6 +201,16 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .card.rule.drop-after{box-shadow:0 3px 0 0 var(--gold)}
 .ichip.mine{border-style:dashed;border-color:#8a7a5a}
 .mymark{margin-left:6px;font-size:11px;padding:0 6px;border-radius:8px;background:#3a2e20;color:var(--gold);font-weight:700}
+.start{text-align:center}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;text-align:left;max-width:760px;margin:0 auto}
+.stepc{background:#1a1611;border:1px solid var(--edge2);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.stepc b{color:var(--gold)}
+.stepc span{font-size:14px;color:var(--dim)}
+.stepc code{color:var(--ink);background:#2a231b;padding:0 5px;border-radius:4px;font-size:13px}
+.glist{max-width:520px;margin:14px auto 0;background:#1f1a14;border:1px solid var(--edge);border-radius:8px;padding:6px;text-align:left;max-height:320px;overflow-y:auto}
+.glist button{display:flex;width:100%;justify-content:space-between;gap:10px;border:0;background:none;text-align:left;min-height:42px;padding:6px 10px;border-radius:4px}
+.glist button:hover{background:#3a2f22}
+.menu button:disabled{opacity:.5;cursor:not-allowed}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 @media(prefers-reduced-motion:no-preference){.drop{animation:fall .35s ease-out both}@keyframes fall{from{transform:translateY(-14px);opacity:0}}}
 @media(max-width:600px){.gitems{gap:28px 14px;padding-top:48px}.list .item{grid-template-columns:1fr}td,th{font-size:13px;padding:6px 4px}}
@@ -212,7 +222,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <div class="gs" id="gsWrap" hidden><input id="gs" data-pick="gs" placeholder="아이템 검색: 칼란드라, 신성한 오브, 의사…" autocomplete="off" aria-label="아이템 검색"></div>
   <div class="row">
     <label class="btn" for="fileIn" style="display:inline-flex;align-items:center">필터 열기</label>
-    <input type="file" id="fileIn" accept=".filter,.txt" hidden>
+    <input type="file" id="fileIn" hidden>
     <button id="fontBtn" title="글꼴 바꾸기">글꼴</button>
     <button id="resetBtn" hidden>초기화</button>
     <button id="undoBtn" disabled>되돌리기</button>
@@ -227,10 +237,19 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 </section>
 
 <main class="wrap">
-  <div id="emptyBox" class="empty" style="margin-top:22px">
-    <h2>필터 파일을 끌어다 놓거나 열어 주세요</h2>
-    <p class="hint">FilterBlade에서 받은 NeverSink 필터든, 직접 고쳐 쓰던 필터든 괜찮아요. 맨 위에 직접 넣은 규칙은 자동으로 "내 규칙"으로 가져와요.<br>파일은 이 브라우저 안에서만 처리되고 어디에도 올라가지 않아요.</p>
-    <label class="btn" for="fileIn" style="display:inline-flex;margin-top:8px">필터 열기</label>
+  <div id="emptyBox" class="empty start" style="margin-top:22px">
+    <h2>지금 게임에서 쓰는 필터를 올려 주세요</h2>
+    <p class="hint" style="margin:6px 0 18px">이 화면에 끌어다 놓거나 아래 버튼으로 열면 돼요. 파일은 이 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
+    <div class="steps">
+      <div class="stepc"><b>내 컴퓨터에 받아 둔 필터</b><span>문서 → My Games → Path of Exile 폴더의 <code>.filter</code> 파일</span></div>
+      <div class="stepc"><b>온라인 필터 (게임에서 구독한 필터)</b><span>같은 폴더 안 <code>OnlineFilters</code> 폴더의 파일. 이름이 <code>KKmoMLf1</code>처럼 영문·숫자로만 돼 있어요.</span></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:18px">
+      <label class="btn pri" for="fileIn" style="display:inline-flex;align-items:center">필터 파일 고르기</label>
+      <button id="pickFromGame" hidden>게임 폴더에서 고르기</button>
+    </div>
+    <div id="gameList" class="glist" hidden></div>
+    <p class="hint" style="margin-top:16px">맨 위에 직접 넣어 둔 규칙이 있으면 자동으로 "내 규칙"으로 가져와요. 필터가 아직 없다면 <a href="https://www.filterblade.xyz/?game=Poe1" target="_blank" rel="noopener" style="color:var(--gold)">FilterBlade</a>에서 받을 수 있어요.</p>
   </div>
 
   <div id="app" hidden>
@@ -395,10 +414,11 @@ function parseFilter(text){
   }
   flush();
   // custom zone = blocks that appear before the first real section header
-  let firstSec=segs.findIndex(s=>s.kind==='raw'&&s.lines.some((l,j)=>/^# \[\[\d{4}\]\]/.test(l)&&/^#===/.test(s.lines[j+1]||'')));
+  let firstSec=-1,firstSecLine=0;
+  for(let n=0;n<segs.length&&firstSec<0;n++){const sg=segs[n];if(sg.kind!=='raw')continue;for(let j=0;j<sg.lines.length;j++){if(/^# \[\[\d{4}\]\]/.test(sg.lines[j])&&/^#===/.test(sg.lines[j+1]||'')){firstSec=n;firstSecLine=j>0&&/^#===/.test(sg.lines[j-1])?j-1:j;break;}}}
   const seen={};
   segs.forEach((s,n)=>{if(s.kind!=='block')return;s.custom=firstSec>=0&&n<firstSec;let k=s.id?'!'+s.id:(s.type?s.type+'|'+(s.tier||''):'blk');seen[k]=(seen[k]||0)+1;s.key=k+'#'+seen[k];});
-  return {eol,segs,firstSec};
+  return {eol,segs,firstSec,firstSecLine};
 }
 
 function makeBlock(lines,section){
@@ -524,8 +544,8 @@ function buildFilter(p,state){
   const top=()=>{const R=state.rules.filter(r=>r.on);if(!R.length)return;out.push('#'+'='.repeat(60),'# [MY RULES] 내 최우선 규칙 - POE 한글 필터 편집기에서 생성','#'+'='.repeat(60),'');for(const r of R){out.push(...applySounds(ruleLines(r),state.sound),'');}};
   const eff=effBases(p,state);
   p.segs.forEach((s,n)=>{
-    if(n===p.firstSec&&!inserted){top();inserted=true;}
-    if(s.kind==='raw'){out.push(...s.lines);return;}
+    if(n===p.firstSec&&!inserted&&!(p.firstSecLine>0)){top();inserted=true;}
+    if(s.kind==='raw'){if(n===p.firstSec&&!inserted){out.push(...s.lines.slice(0,p.firstSecLine));top();inserted=true;out.push(...s.lines.slice(p.firstSecLine));}else out.push(...s.lines);return;}
     if(s.custom)return;
     const ls=blockLines(s,state,eff);if(!ls)return;
     out.push(...applySounds(ls,state.sound));
@@ -1161,20 +1181,27 @@ setInterval(()=>{if(logOpen&&hist.length)document.querySelectorAll('#log .logl .
 
 
 // ---------- load ----------
+const ONLINE_META=/^#(Online Item Filter|name:|version:|realm:|errors:|hash:|filterVersion:|filterType:|lastUpdate:|monthTimeStamp:)/;
+let isOnline=false,onlineName='';
+function looksLikeFilter(t){return (t.match(/^\s*(Show|Hide|Minimal)\b/gm)||[]).length>=3;}
 function loadText(text,name,fromStorage){
-  try{P=parseFilter(text);}catch(err){toast('필터를 읽지 못했어요: '+err.message);return;}
+  if(!looksLikeFilter(text)){toast('아이템 필터 파일이 아닌 것 같아요. .filter 파일이나 OnlineFilters 폴더의 파일을 골라 주세요.');return;}
+  let np;try{np=parseFilter(text);}catch(err){toast('필터를 읽지 못했어요: '+err.message);return;}
+  P=np;
+  isOnline=/^\uFEFF?#Online Item Filter/.test(text);onlineName=isOnline?((text.match(/^#name:(.*)$/m)||[])[1]||'').trim():'';
   fileName=name||'MyFilter.filter';
   const custom=P.segs.filter(s=>s.kind==='block'&&s.custom);
   if(!fromStorage){
     if(custom.length){const prev=S.rules.length;S.rules=custom.map(blockToRule);const n=normalizeRules();restoreAuto();const mg=mergeSameRules();toast(`맨 위 커스텀 블록 ${custom.length}개를 내 규칙으로 가져왔어요.`+(mg?` 조건이 같은 규칙 ${mg}개는 하나로 합쳤어요.`:'')+(n?` 한글로 적힌 이름 ${n}개는 영어로 바꿔 넣었어요.`:'')+(prev?` (원래 있던 내 규칙 ${prev}개는 이 파일의 규칙으로 바뀌었어요)`:''));}
-    else if(S.rules.length)toast('NeverSink 원본을 열었어요. 저장된 내 규칙을 그대로 적용해요.');
+    else if(S.rules.length)toast((isOnline?'온라인 필터를 열었어요.':'NeverSink 원본을 열었어요.')+' 저장된 내 규칙을 그대로 적용해요.');
+    else if(isOnline)toast(`온라인 필터 "${onlineName}"를 열었어요. 저장하면 일반 필터 파일로 저장돼요.`);
     // drop overrides whose rule no longer exists
     const keys=new Set(P.segs.filter(s=>s.kind==='block').map(s=>s.key));for(const k of Object.keys(S.ov))if(!keys.has(k))delete S.ov[k];S.mv=S.mv||{};for(const [b2,k] of Object.entries(S.mv))if(!keys.has(k))delete S.mv[b2];
     if(!LS.set('dfe-base',text)||!LS.set('dfe-name',fileName))toast('브라우저 저장 공간이 부족해서 다음에 다시 열어야 해요.');
   }
   const ver=(text.match(/# VERSION:\s*(\S+)/)||[])[1],typ=(text.match(/# TYPE:\s*(.+)/)||[])[1];
-  $('#meta').textContent=`${fileName} · ${ver?'NeverSink '+ver:'버전 정보 없음'}${typ?' · '+typ.trim():''} · 규칙 ${P.segs.filter(s=>s.kind==='block').length}개`;
-  {const bn=fileName.replace(/\.(filter|txt)$/i,'');$('#outName').value=/-custom$/i.test(bn)?bn:bn+'-custom';}updateZipName();if(typeof renderDesk==='function')renderDesk();
+  $('#meta').textContent=`${isOnline?'온라인 필터 "'+(onlineName||fileName)+'"':fileName} · ${ver?'NeverSink '+ver:'버전 정보 없음'}${typ?' · '+typ.trim():''} · 규칙 ${P.segs.filter(s=>s.kind==='block').length}개`;
+  {const bn=(isOnline&&onlineName?onlineName.replace(/[\\/:*?"<>|]/g,'_'):fileName).replace(/\.(filter|txt)$/i,'');$('#outName').value=/-custom$/i.test(bn)?bn:bn+'-custom';}updateZipName();if(typeof renderDesk==='function')renderDesk();
   $('#emptyBox').hidden=true;$('#app').hidden=false;$('#exportBtn').disabled=false;$('#resetBtn').hidden=false;
   indexBase();indexClassBases();computeOrig();{const sp=splitAutoHide();if(sp&&!fromStorage)setTimeout(()=>toast(`숨긴 아이템 중 쌓이는 아이템 ${sp}개를 "검색에서 숨긴 쌓이는 아이템" 규칙으로 나눴어요.`),1200);}$('#gsWrap').hidden=false;save();renderGround();showTab(tab);updateKoCnt();
 }
@@ -1221,8 +1248,26 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fontDlg').hidd
 setTimeout(async()=>{try{const b=await HDB.get('font');if(b){await loadFileFont(b);$('#fFileInfo').textContent=b.name||'올린 글꼴';}}catch(e){}applyFonts();},0);
 applyFonts();
 
+// ---------- open a filter straight from the game folder ----------
+async function listGameFilters(){
+  const out=[];const head=t=>{const m=t.match(/^#name:(.*)$/m);return m?m[1].trim():'';};
+  if(hasFs()){let dir=poeDir||await findPoeDir();if(!dir)throw new Error('ENOENT');poeDir=dir;LS.set('dfe-poedir',dir);
+    for(const e of await DESK.fs.readdir(dir))if(e.isFile&&/\.filter$/i.test(e.name))out.push({name:e.name,label:e.name,read:()=>DESK.fs.readFile(joinPath(dir,e.name),'utf8')});
+    const od=joinPath(dir,'OnlineFilters');if(await DESK.fs.exists(od))for(const e of await DESK.fs.readdir(od))if(e.isFile){const p2=joinPath(od,e.name);const t=await DESK.fs.readFile(p2,'utf8').catch(()=>'');if(/^#Online Item Filter/.test(t))out.push({name:e.name,label:head(t)||e.name,online:true,read:async()=>t});}
+  }else{if(!DIRH&&!(await pickDir()))return null;if(!(await dirPerm(DIRH)))throw new Error('EPERM');
+    for await (const [n,h] of DIRH.entries()){if(h.kind==='file'&&/\.filter$/i.test(n))out.push({name:n,label:n,read:async()=>(await h.getFile()).text()});
+      if(h.kind==='directory'&&n==='OnlineFilters')for await (const [n2,h2] of h.entries()){if(h2.kind!=='file')continue;const t=await (await h2.getFile()).text();if(/^#Online Item Filter/.test(t))out.push({name:n2,label:head(t)||n2,online:true,read:async()=>t});}}}
+  return out.sort((a,b)=>(a.online-b.online)||a.label.localeCompare(b.label));
+}
+let GL=[];
+$('#pickFromGame').onclick=async()=>{try{const L=await listGameFilters();if(!L)return;GL=L;const box=$('#gameList');box.hidden=false;
+  box.innerHTML=L.length?`<div class="mh" style="text-align:left">필터를 골라 주세요</div>`+L.map((f,i)=>`<button data-gf="${i}"><span>${esc(f.label)}</span><small class="hint">${f.online?'온라인 필터':'.filter 파일'}</small></button>`).join(''):'<p class="hint">이 폴더에 필터가 없어요. 문서 → My Games → Path of Exile 폴더를 골랐는지 확인해 주세요.</p>';}
+  catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요.':'게임 폴더를 찾지 못했어요.');}};
+$('#gameList').addEventListener('click',async e=>{const b=e.target.closest('[data-gf]');if(!b)return;const f=GL[+b.dataset.gf];try{const t=await f.read();clearHist();loadText(String(t).replace(/^\uFEFF/,''),f.online?f.name:f.name,false);}catch(err){toast('그 파일을 읽지 못했어요.');}});
+function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;}
+
 // ---------- reset ----------
-function closeFilter(){P=null;panelItem=null;$('#itemPanel').innerHTML='';LS.del('dfe-base');LS.del('dfe-name');
+function closeFilter(){P=null;isOnline=false;$('#gameList').hidden=true;panelItem=null;$('#itemPanel').innerHTML='';LS.del('dfe-base');LS.del('dfe-name');
   $('#app').hidden=true;$('#emptyBox').hidden=false;$('#gsWrap').hidden=true;$('#exportBtn').disabled=true;$('#resetBtn').hidden=true;
   $('#meta').textContent='NeverSink 필터를 열면 시작해요';closeDD();closeMenu();renderGround();}
 function openReset(){$('#rsSnd').checked=false;$('#resetDlg').hidden=false;$('#resetDlg').querySelector('.dopt').focus();}
@@ -1236,7 +1281,7 @@ $('#resetDlg').addEventListener('click',async e=>{if(e.target.id==='resetDlg')re
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#resetDlg').hidden)closeReset();});
 
 // ---------- export ----------
-function buildOut(){return buildFilter(P,S);}
+function buildOut(){let t=buildFilter(P,S);if(isOnline){const L=t.split(P.eol);let i=0;while(i<L.length&&ONLINE_META.test(L[i]))i++;t=L.slice(i).join(P.eol);}return t;}
 function updateZipName(){$('#zipName').textContent=($('#outName').value.trim()||'MyFilter')+'.filter';}
 $('#outName').oninput=updateZipName;
 function updateOutStat(){if(!P)return;const n=S.rules.filter(r=>r.on).length,o=Object.keys(S.ov).length,m=Object.keys(S.sound.map).length,mv=Object.keys(S.mv||{}).length;$('#outStat').textContent=`내 규칙 ${n}개 · 티어 옮긴 아이템 ${mv}개 · 바꾼 티어 ${o}개 · 사운드 치환 ${m}종${S.sound.vol?' · 볼륨 '+S.sound.vol:''}${S.sound.mute?' · 사운드 끔':''}`;}
@@ -1297,7 +1342,7 @@ async function initDesk(){
   try{DESK=window.claude&&window.claude.use?await window.claude.use('desktop'):null;}catch(e){DESK=null;}
   try{deskInstall=DESK&&DESK.install?await DESK.install.state():'unavailable';}catch(e){deskInstall='unavailable';}
   if(hasFs()){try{DESK.app.dock.setIcon(drawIcon()).catch(()=>{});}catch(e){}}
-  renderDesk();
+  renderDesk();renderStart();
 }
 function outFile(){return base()+'.filter';}
 function joinPath(d,f){return d.replace(/[\\/]+$/,'')+(d.includes('\\')&&!d.includes('/')?'\\':'/')+f;}
@@ -1359,7 +1404,7 @@ const FH={};// fname -> FileSystemFileHandle picked this session
 const cleanName=n=>(n||'').trim().replace(/\.(filter|txt)$/i,'').replace(/[\\/:*?"<>|]/g,'_');
 function openSaveMenu(){
   const where=hasFs()?'게임 폴더에 바로 저장':DIRH?`${esc(DIRH.name)} 폴더에 바로 저장`:IN_CLAUDE?'파일로 내려받기 (zip)':(canPickDir()?'저장 (처음 한 번 폴더를 고르면 다음부턴 바로 저장)':'.filter 파일로 내려받기');
-  SAVEM.innerHTML=`<div class="mh">${where}</div><button role="menuitem" data-sv="as"><span>다른 이름으로 저장</span><small class="hint">${esc(base())}.filter</small></button><button role="menuitem" data-sv="over"><span>기존 파일 덮어쓰기</span><small class="hint">${esc(fileName)}</small></button><div class="mh" style="border-top:1px solid var(--edge2);margin-top:4px"><a href="#" data-sv="more" style="color:var(--gold)">.txt 저장, 복사, 설정 백업…</a></div>`;
+  SAVEM.innerHTML=`<div class="mh">${where}</div><button role="menuitem" data-sv="as"><span>다른 이름으로 저장</span><small class="hint">${esc(base())}.filter</small></button>${isOnline?`<button role="menuitem" disabled title="온라인 필터는 게임이 서버에서 다시 받아서 덮어써요"><span>기존 파일 덮어쓰기</span><small class="hint">온라인 필터는 안 돼요</small></button>`:`<button role="menuitem" data-sv="over"><span>기존 파일 덮어쓰기</span><small class="hint">${esc(fileName)}</small></button>`}<div class="mh" style="border-top:1px solid var(--edge2);margin-top:4px"><a href="#" data-sv="more" style="color:var(--gold)">.txt 저장, 복사, 설정 백업…</a></div>`;
   const rc=$('#exportBtn').getBoundingClientRect();SAVEM.hidden=false;SAVEM.style.top=(rc.bottom+scrollY+4)+'px';SAVEM.style.left=Math.max(8,rc.right+scrollX-SAVEM.offsetWidth)+'px';SAVEM.querySelector('button').focus();
 }
 function closeSaveMenu(){SAVEM.hidden=true;}

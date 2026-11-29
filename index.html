@@ -596,7 +596,12 @@ function commit(label,detail){commit.basePending=null;hist.push({l:label||'변�
 function changed(){save();renderGround();pruneHist();}
 // if the state is back to what it was before some earlier step, those steps cancel out: drop them from the list
 function pruneHist(){if(!hist.length)return;const cur=JSON.stringify(S);let k=-1;for(let i=hist.length-1;i>=0;i--)if(hist[i].s===cur){k=i;break;}
-  if(k<0)return;hist.splice(k);commit.basePending=null;const ae=document.activeElement;commit.pending=!!(ae&&ae.closest&&ae.closest('#rules')&&ae.matches('input,textarea,select'));
+  if(k<0)return;const gone=hist.splice(k);commit.basePending=null;
+  const labs=gone.map(h=>h.l);const ds=[...new Set(gone.map(h=>h.d).filter(Boolean))];
+  const same=labs.every(l=>l===labs[0]);const what=same?(labs.length>1?`${labs[0]} ${labs.length}번`:labs[0]):(labs.length>3?labs.slice(0,3).join(' → ')+` 외 ${labs.length-3}개`:labs.join(' → '));
+  const det=ds.length===1?ds[0]:ds.length?gone[gone.length-1].d:'';
+  const msg=`원래대로 돌아왔어요: ${what}${det?` (${det})`:''}. 되돌리기 목록에서 뺐어요.`;
+  setTimeout(()=>toast(msg),0);const ae=document.activeElement;commit.pending=!!(ae&&ae.closest&&ae.closest('#rules')&&ae.matches('input,textarea,select'));
   $('#undoBtn').disabled=!hist.length;renderLog();}
 
 // ---------- helpers ----------

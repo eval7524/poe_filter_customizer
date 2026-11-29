@@ -600,6 +600,7 @@ function save(){LS.set('dfe-state',JSON.stringify(S));$('#jsonView').value=JSON.
 function commit(label,detail){commit.basePending=null;hist.push({l:label||'변경',d:detail||'',s:JSON.stringify(S),t:Date.now()});if(hist.length>60)hist.shift();$('#undoBtn').disabled=false;renderLog();}
 function changed(){save();renderGround();pruneHist();}
 // if the state is back to what it was before some earlier step, those steps cancel out: drop them from the list
+function clearHist(){hist=[];commit.basePending=null;commit.pending=false;$('#undoBtn').disabled=true;renderLog();}
 function pruneHist(){if(!hist.length)return;const cur=JSON.stringify(S);let k=-1;for(let i=hist.length-1;i>=0;i--)if(hist[i].s===cur){k=i;break;}
   if(k<0)return;const gone=hist.splice(k);commit.basePending=null;
   const labs=gone.map(h=>h.l);const ds=[...new Set(gone.map(h=>h.d).filter(Boolean))];
@@ -1147,7 +1148,7 @@ function loadText(text,name,fromStorage){
   fileName=name||'MyFilter.filter';
   const custom=P.segs.filter(s=>s.kind==='block'&&s.custom);
   if(!fromStorage){
-    if(custom.length){const prev=S.rules.length;S.rules=custom.map(blockToRule);const n=normalizeRules();toast(`맨 위 커스텀 블록 ${custom.length}개를 내 규칙으로 가져왔어요.`+(n?` 한글로 적힌 이름 ${n}개는 영어로 바꿔 넣었어요.`:'')+(prev?' (이전 내 규칙은 되돌리기로 복구 가능)':''));}
+    if(custom.length){const prev=S.rules.length;S.rules=custom.map(blockToRule);const n=normalizeRules();toast(`맨 위 커스텀 블록 ${custom.length}개를 내 규칙으로 가져왔어요.`+(n?` 한글로 적힌 이름 ${n}개는 영어로 바꿔 넣었어요.`:'')+(prev?` (원래 있던 내 규칙 ${prev}개는 이 파일의 규칙으로 바뀌었어요)`:''));}
     else if(S.rules.length)toast('NeverSink 원본을 열었어요. 저장된 내 규칙을 그대로 적용해요.');
     // drop overrides whose rule no longer exists
     const keys=new Set(P.segs.filter(s=>s.kind==='block').map(s=>s.key));for(const k of Object.keys(S.ov))if(!keys.has(k))delete S.ov[k];S.mv=S.mv||{};for(const [b2,k] of Object.entries(S.mv))if(!keys.has(k))delete S.mv[b2];
@@ -1160,7 +1161,7 @@ function loadText(text,name,fromStorage){
   indexBase();indexClassBases();computeOrig();$('#gsWrap').hidden=false;save();renderGround();showTab(tab);updateKoCnt();
 }
 function normalizeRules(){let n=0;for(const r of S.rules){const nb=r.base.map(toEn);n+=nb.filter((v,i)=>v!==r.base[i]).length;r.base=nb;}return n;}
-function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{commit('필터 열기',f.name);loadText(String(rd.result).replace(/^﻿/,''),f.name,false);};rd.readAsText(f,'utf-8');}
+function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{clearHist();loadText(String(rd.result).replace(/^﻿/,''),f.name,false);};rd.readAsText(f,'utf-8');}
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const eb=$('#emptyBox');document.addEventListener('dragover',e=>{e.preventDefault();eb.classList.add('over');});document.addEventListener('dragleave',()=>eb.classList.remove('over'));
 document.addEventListener('drop',e=>{e.preventDefault();eb.classList.remove('over');const fl=e.dataTransfer&&e.dataTransfer.files;if(!fl||!fl.length)return;const f=fl[0];if(f&&/\.json$/i.test(f.name))readJson(f);else readFile(f);});
@@ -1211,7 +1212,7 @@ function closeReset(){$('#resetDlg').hidden=true;$('#resetBtn').focus();}
 $('#resetBtn').onclick=openReset;$('#rsCancel').onclick=closeReset;
 $('#resetDlg').addEventListener('click',async e=>{if(e.target.id==='resetDlg')return closeReset();const b=e.target.closest('[data-rs]');if(!b)return;
   const snd=$('#rsSnd').checked;$('#resetDlg').hidden=true;
-  if(b.dataset.rs==='all'){commit('전부 처음으로');S={rules:[],ov:{},mv:{},sound:{map:{},vol:null,mute:false},koExtra:{}};applyKo();openSecs.clear();saveOpen();save();}
+  if(b.dataset.rs==='all'){clearHist();S={rules:[],ov:{},mv:{},sound:{map:{},vol:null,mute:false},koExtra:{}};applyKo();openSecs.clear();saveOpen();save();}
   if(snd){for(const h of Object.values(SNDF)){URL.revokeObjectURL(h.url);await SDB.del(h.name).catch(()=>{});}SNDF={};}
   closeFilter();toast(b.dataset.rs==='all'?'전부 처음 상태로 돌렸어요.'+(snd?' 올린 사운드도 지웠어요.':''):'필터를 닫았어요. 내 설정은 그대로 있어요.'+(snd?' 올린 사운드는 지웠어요.':''));});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#resetDlg').hidden)closeReset();});

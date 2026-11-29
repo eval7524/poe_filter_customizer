@@ -274,6 +274,8 @@ body.touring .log{z-index:61}
 .card.rule.flash{outline:2px solid var(--gold);outline-offset:2px}
 .loaderr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:12px 14px;border-radius:8px;background:#3a1f1b;border:1px solid #6b3730;color:#ffcbc4;font-size:15px}
 .loaderr[hidden]{display:none}
+button.busy{opacity:.75;cursor:progress}
+.glstale{color:var(--dim)}
 .loaderr b{color:#ff9e92}
 .loaderr .sm{margin-left:auto}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
@@ -1452,6 +1454,7 @@ setTimeout(async()=>{try{const b=await HDB.get('font');if(b){await loadFileFont(
 applyFonts();
 
 // ---------- open a filter straight from the game folder ----------
+let OLC={};try{OLC=JSON.parse(LS.get('dfe-olabels')||'{}');}catch(e){}
 async function listGameFilters(){
   const out=[];const head=t=>{const m=t.match(/^#name:(.*)$/m);return m?m[1].trim():'';};
   if(hasFs()){let dir=poeDir||await findPoeDir();if(!dir)throw new Error('ENOENT');poeDir=dir;LS.set('dfe-poedir',dir);
@@ -1461,17 +1464,31 @@ async function listGameFilters(){
     for await (const [n,h] of DIRH.entries()){if(h.kind==='file'&&/\.filter$/i.test(n))out.push({name:n,label:n,read:async()=>(await h.getFile()).text()});
       if(h.kind==='directory'&&n==='OnlineFilters'){const jobs=[];for await (const [n2,h2] of h.entries()){if(h2.kind!=='file')continue;
         // only the first few KB are needed for the name; read the whole file when it's picked
-        jobs.push((async()=>{try{const f=await h2.getFile();const t=await f.slice(0,4096).text();if(/^\uFEFF?#Online Item Filter/.test(t))out.push({name:n2,label:head(t)||n2,online:true,read:async()=>(await h2.getFile()).text()});}catch(e){}})());}
-        await Promise.all(jobs);}}}
+        jobs.push((async()=>{try{const f=await h2.getFile();const key=f.size+':'+f.lastModified;const c=OLC[n2];let label;
+          if(c&&c.k===key)label=c.l;else{const t=await f.slice(0,4096).text();if(!/^\uFEFF?#Online Item Filter/.test(t)){OLC[n2]={k:key,l:null};return;}label=head(t)||n2;OLC[n2]={k:key,l:label};}
+          if(label)out.push({name:n2,label,online:true,read:async()=>(await h2.getFile()).text()});}catch(e){}})());}
+        await Promise.all(jobs);LS.set('dfe-olabels',JSON.stringify(OLC));}}}
   return out.sort((a,b)=>((a.online?1:0)-(b.online?1:0))||a.label.localeCompare(b.label));
 }
 let GL=[];
 function gameDirName(){return hasFs()?(poeDir||''):(DIRH?DIRH.name:'');}
-let GLBOX=null;async function showGameList(target){const tb=(target&&target.nodeType)?target:$('#gameList');const busy=document.createElement('p');busy.className='hint glbusy';busy.textContent='게임 폴더를 읽는 중이에요…';if(DIRH||hasFs()){tb.hidden=false;if(tb===OMENU)tb.appendChild(busy);else{tb.innerHTML='';tb.appendChild(busy);}}
-  try{const L=await listGameFilters();busy.remove();if(!L)return;GL=L;const box=(target&&target.nodeType)?target:(GLBOX&&!GLBOX.hidden?GLBOX:$('#gameList'));GLBOX=box;box.hidden=false;
-  const dn=gameDirName();const head=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="hint" style="text-align:left">연결된 폴더: <b>${esc(dn||'없음')}</b></span><button class="sm" data-gchg>다른 폴더로 바꾸기</button></div>`;
+let GLBOX=null;
+function glRender(box,L,stale){const dn=gameDirName();const head=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="hint" style="text-align:left">연결된 폴더: <b>${esc(dn||'없음')}</b>${stale?' <span class="glstale">· 새 목록 확인 중…</span>':''}</span><button class="sm" data-gchg>다른 폴더로 바꾸기</button></div>`;
   box.innerHTML=head+(L.length?`<div class="mh" style="text-align:left">필터를 골라 주세요</div>`+L.map((f,i)=>`${(i===0||!!L[i-1].online!==!!f.online)?`<div class="hint" style="text-align:left;margin:8px 4px 2px;font-size:13px">${f.online?'온라인 필터 (OnlineFilters 폴더)':'.filter 파일'}</div>`:''}<button data-gf="${i}"><span>${esc(f.label)}</span><small class="hint">${f.online?'온라인 필터':'.filter 파일'}</small></button>`).join(''):'<p class="hint">이 폴더에는 필터가 없어요. 문서 → My Games → <b>Path of Exile</b> 폴더가 맞는지 확인하고, 아니면 위 "다른 폴더로 바꾸기"를 눌러 주세요.</p>');}
-  catch(e){busy.remove();toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');}}
+// last list, shown instantly next time while the folder is read again
+function glCached(){if(hasFs()||!DIRH)return null;try{const c=JSON.parse(LS.get('dfe-glcache')||'null');if(!c||c.dir!==DIRH.name)return null;
+  return c.items.map(x=>({...x,read:async()=>{if(!(await dirPerm(DIRH)))throw new Error('EPERM');const d=x.online?await DIRH.getDirectoryHandle('OnlineFilters'):DIRH;return (await (await d.getFileHandle(x.name)).getFile()).text();}}));}catch(e){return null;}}
+function glBusy(on,box){const b=box===OMENU?OMENU.querySelector('[data-om="game"]'):$('#pickFromGame');if(!b)return;
+  if(on){if(!b.dataset.lab)b.dataset.lab=b.innerHTML;b.innerHTML=box===OMENU?'<span>게임 폴더를 읽는 중…</span>':'게임 폴더를 읽는 중…';b.classList.add('busy');b.setAttribute('aria-busy','true');}
+  else if(b.dataset.lab){b.innerHTML=b.dataset.lab;delete b.dataset.lab;b.classList.remove('busy');b.removeAttribute('aria-busy');}}
+async function showGameList(target){const box=(target&&target.nodeType)?target:$('#gameList');if(showGameList.run)return;showGameList.run=true;GLBOX=box;
+  const c=glCached();if(c&&box!==OMENU){GL=c;box.hidden=false;glRender(box,c,true);}
+  glBusy(true,box);const t0=performance.now();
+  try{const L=await listGameFilters();if(!L)return;GL=L;box.hidden=false;glRender(box,L,false);
+    if(!hasFs()&&DIRH)LS.set('dfe-glcache',JSON.stringify({dir:DIRH.name,items:L.map(f=>({name:f.name,label:f.label,online:!!f.online}))}));
+    console.info('[편집기] 게임 폴더 목록',Math.round(performance.now()-t0)+'ms',L.length+'개');}
+  catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');if(c)glRender(box,c,false);}
+  finally{showGameList.run=false;glBusy(false,box);}}
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));
 const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.contains(e.target);if(await ensureDir()){$('#loadErr').hidden=true;toast(`"${DIRH.name}" 폴더 권한을 받았어요.`);if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}return;}
   if(!e.target.closest('[data-gchg]'))return;

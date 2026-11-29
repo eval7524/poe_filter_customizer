@@ -194,6 +194,11 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .rbtns{flex-wrap:nowrap;gap:6px}
 .rbody{padding:14px 16px 16px}
 @media(max-width:600px){.rhead{grid-template-columns:auto minmax(0,1fr) auto}.rnum,.rlab{display:none}}
+.rhead[draggable=true]{user-select:none}
+.grip{color:var(--dim);margin-right:4px;cursor:grab;font-size:15px;letter-spacing:-1px}
+.card.rule.rdragging{opacity:.45}
+.card.rule.drop-before{box-shadow:0 -3px 0 0 var(--gold)}
+.card.rule.drop-after{box-shadow:0 3px 0 0 var(--gold)}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 @media(prefers-reduced-motion:no-preference){.drop{animation:fall .35s ease-out both}@keyframes fall{from{transform:translateY(-14px);opacity:0}}}
 @media(max-width:600px){.gitems{gap:28px 14px;padding-top:48px}.list .item{grid-template-columns:1fr}td,th{font-size:13px;padding:6px 4px}}
@@ -807,9 +812,9 @@ function ruleSummary(r){const P2=[];const cls=r.cls.split('\n').map(s=>s.trim())
   return P2.join(' · ')||'모든 아이템';}
 function cardHtml(r,i){const open=openRules.has(r.id);const cls=r.cls.split('\n').map(s=>s.trim()).filter(Boolean);const W=warnings(r);const bad=W.some(w=>w[0]==='bad');
   const st={...r.style,size:Math.min(r.style.size||32,30)};
-  const head=`<div class="rhead" role="button" tabindex="0" aria-expanded="${open}" aria-label="${esc(ruleName(r))} ${open?'접기':'펼치기'}">
+  const head=`<div class="rhead" role="button" tabindex="0" draggable="true" aria-expanded="${open}" aria-label="${esc(ruleName(r))} ${open?'접기':'펼치기'}">
     <span class="arrow" aria-hidden="true">▸</span>
-    <span class="rnum">${i+1}</span>
+    <span class="rnum" title="끌어서 순서 바꾸기"><span class="grip" aria-hidden="true">⠿</span>${i+1}</span>
     <div class="rlab">${labelHtml(st,ruleTitle(r),r.action==='Hide'||!r.on,ruleRarity(r),r.base[0])}</div>
     <div class="rinfo"><div class="rname">${esc(ruleName(r))}${r.note&&r.note.trim()?'':' <span class="auto">자동 이름</span>'}${bad?' <span class="badge hide">확인 필요</span>':''}</div><div class="tdesc">${r.action==='Hide'?'숨김':'표시'} · ${esc(ruleSummary(r))}</div></div>
     <div class="row rbtns"><label class="chk" title="이 규칙 켜기/끄기"><input type="checkbox" data-k="on" ${r.on?'checked':''}> 켜짐</label><button class="sm" data-mv="-1" ${i?'':'disabled'} aria-label="위로">↑</button><button class="sm" data-mv="1" ${i<S.rules.length-1?'':'disabled'} aria-label="아래로">↓</button></div>
@@ -843,6 +848,16 @@ function renderCard(i){const old=$(`#rules .card[data-i="${i}"]`);if(!old)return
 function warnHtml(W){return W.map(w=>`<div class="warn ${w[0]}">⚠ ${esc(w[1])}</div>`).join('');}
 function makeRule(action){return {id:'r'+Date.now().toString(36),on:true,action,note:'',cls:'',clsExact:true,base:[],baseExact:true,cond:[],style:action==='Show'?{size:45,text:[255,0,0,255],border:[255,0,0,255],bg:[255,255,255,255],effect:{color:'Red',temp:false},icon:{size:0,color:'Red',shape:'Star'},sound:{file:'3uniques.mp3',vol:300}}:{},extraStyle:[]};}
 function newRule(action){commit(action==='Show'?'강조 규칙 추가':'숨김 규칙 추가');const r=makeRule(action);openRules.add(r.id);saveROpen();S.rules.unshift(r);renderRules();changed();return r;}
+// drag to reorder rules
+let rDrag=null;
+function clearRDrop(){document.querySelectorAll('#rules .drop-before,#rules .drop-after,#rules .rdragging').forEach(x=>x.classList.remove('drop-before','drop-after','rdragging'));}
+$('#rules').addEventListener('dragstart',e=>{const h=e.target.closest&&e.target.closest('.rhead');if(!h)return;const card=h.closest('.card[data-i]');rDrag=+card.dataset.i;card.classList.add('rdragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','rule-'+rDrag);}catch(x){}});
+$('#rules').addEventListener('dragover',e=>{if(rDrag==null)return;const card=e.target.closest('.card[data-i]');if(!card)return;e.preventDefault();const rc=card.getBoundingClientRect();const after=e.clientY>rc.top+rc.height/2;
+  document.querySelectorAll('#rules .drop-before,#rules .drop-after').forEach(x=>x!==card&&x.classList.remove('drop-before','drop-after'));card.classList.toggle('drop-after',after);card.classList.toggle('drop-before',!after);});
+$('#rules').addEventListener('drop',e=>{if(rDrag==null)return;const card=e.target.closest('.card[data-i]');e.preventDefault();e.stopPropagation();const from=rDrag;rDrag=null;if(!card){clearRDrop();return;}
+  let to=+card.dataset.i+(card.classList.contains('drop-after')?1:0);clearRDrop();if(to>from)to--;if(to===from)return;
+  const r=S.rules[from];commit('규칙 순서 변경',`${ruleName(r)} ${from+1}번 → ${to+1}번`);S.rules.splice(from,1);S.rules.splice(to,0,r);renderRules();changed();toast(`${ruleName(r)}: ${to+1}번째로 옮겼어요.`);});
+$('#rules').addEventListener('dragend',()=>{rDrag=null;clearRDrop();});
 $('#rulesAll').onclick=()=>{const all=S.rules.length&&S.rules.every(r=>openRules.has(r.id));S.rules.forEach(r=>all?openRules.delete(r.id):openRules.add(r.id));saveROpen();renderRules();};
 $('#addShow').onclick=()=>newRule('Show');$('#addHide').onclick=()=>newRule('Hide');
 $('#rules').addEventListener('click',e=>{
@@ -1148,7 +1163,7 @@ function normalizeRules(){let n=0;for(const r of S.rules){const nb=r.base.map(to
 function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{commit('필터 열기',f.name);loadText(String(rd.result).replace(/^﻿/,''),f.name,false);};rd.readAsText(f,'utf-8');}
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const eb=$('#emptyBox');document.addEventListener('dragover',e=>{e.preventDefault();eb.classList.add('over');});document.addEventListener('dragleave',()=>eb.classList.remove('over'));
-document.addEventListener('drop',e=>{e.preventDefault();eb.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&/\.json$/i.test(f.name))readJson(f);else readFile(f);});
+document.addEventListener('drop',e=>{e.preventDefault();eb.classList.remove('over');const fl=e.dataTransfer&&e.dataTransfer.files;if(!fl||!fl.length)return;const f=fl[0];if(f&&/\.json$/i.test(f.name))readJson(f);else readFile(f);});
 
 // ---------- fonts ----------
 const GFONTS=[['Noto Sans KR','본고딕 (기본)'],['Noto Serif KR','본명조'],['Gowun Batang','고운바탕'],['Nanum Myeongjo','나눔명조'],['Song Myung','송명'],['Gowun Dodum','고운돋움'],['Nanum Gothic','나눔고딕'],['IBM Plex Sans KR','IBM Plex Sans KR'],['Hahmlet','함렛'],['Cinzel','Cinzel (영문만)']];

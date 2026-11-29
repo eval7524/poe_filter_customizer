@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 /* VOICE everyday tool for one player, calm and exact
    IDEA the Path of Exile ground: labels lying on dark stone, framed like the game's bronze UI
    PICTURE a live "ground preview" strip showing every one of my rules as it will look when it drops
@@ -166,6 +167,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .psec{border-top:1px solid var(--edge2);margin-top:14px}
 .dlgbg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .dlgbg[hidden]{display:none}
+.libi{border:1px solid var(--line,#333);border-radius:8px;padding:10px 12px;margin-bottom:8px}.libi .row{margin-top:6px}.libi b{color:var(--gold)}.libi .hint{font-size:13px}
 .dlg{background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:20px;width:min(480px,100%);box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .dopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:12px 14px;margin-top:10px;border-radius:6px}
 .dopt b{font-size:16px;color:var(--gold)}
@@ -182,7 +184,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .danger-btn:hover{background:#933329}
 .ovname{color:var(--gold);overflow-wrap:anywhere}
 .card.rule{padding:0;overflow:hidden}
-.rhead{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;background:#211c16}
+.rhead{display:grid;grid-template-columns:auto auto auto auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;background:#211c16}
 .rhead:hover{background:#2a231b}
 .card.rule .arrow{color:var(--gold);transition:transform .15s;display:inline-block;width:14px}
 .card.rule.open .arrow{transform:rotate(90deg)}
@@ -193,7 +195,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .rname .auto{font-size:12px;font-weight:400;color:var(--dim);border:1px solid var(--edge2);border-radius:8px;padding:0 6px;margin-left:4px}
 .rbtns{flex-wrap:nowrap;gap:6px}
 .rbody{padding:14px 16px 16px}
-@media(max-width:600px){.rhead{grid-template-columns:auto minmax(0,1fr) auto}.rnum,.rlab{display:none}}
+@media(max-width:600px){.rhead{grid-template-columns:auto auto minmax(0,1fr) auto}.rnum,.rlab{display:none}}
 .rhead[draggable=true]{user-select:none}
 .grip{color:var(--dim);margin-right:4px;cursor:grab;font-size:15px;letter-spacing:-1px}
 .card.rule.rdragging{opacity:.45}
@@ -205,12 +207,64 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;text-align:left;max-width:760px;margin:0 auto}
 .stepc{background:#1a1611;border:1px solid var(--edge2);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .stepc b{color:var(--gold)}
-.stepc span{font-size:14px;color:var(--dim)}
+.stepc span{font-size:14px;color:var(--dim);flex:1}
 .stepc code{color:var(--ink);background:#2a231b;padding:0 5px;border-radius:4px;font-size:13px}
 .glist{max-width:520px;margin:14px auto 0;background:#1f1a14;border:1px solid var(--edge);border-radius:8px;padding:6px;text-align:left;max-height:320px;overflow-y:auto}
 .glist button{display:flex;width:100%;justify-content:space-between;gap:10px;border:0;background:none;text-align:left;min-height:42px;padding:6px 10px;border-radius:4px}
 .glist button:hover{background:#3a2f22}
 .menu button:disabled{opacity:.5;cursor:not-allowed}
+.trybox{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:18px auto 0;padding:12px 16px;max-width:620px;border:1px dashed var(--edge);border-radius:8px}
+.trybox span{font-size:14px;color:var(--dim)}
+.samplebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:10px 14px;border-radius:8px;background:#2c2416;border:1px solid #6b5223;font-size:14px}
+.samplebar b{color:var(--warn)}
+#tour{position:fixed;inset:0;z-index:60}
+#tour[hidden]{display:none}
+.tcatch{position:absolute;inset:0}
+#tour.dim .tcatch{background:rgba(0,0,0,.62)}
+.thole{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 0 2px var(--gold);pointer-events:none;transition:all .2s ease}
+.tbub{position:fixed;width:min(380px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.tbub h2{font-size:20px;margin:2px 0 8px}
+.tbub p{margin:0 0 8px;font-size:15px;line-height:1.55}
+.tstep{font-size:12px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.thole{transition:none}}
+.tside{position:fixed;width:min(260px,calc(100vw - 24px));background:#2a2216;border:1px solid var(--warn);border-radius:10px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.tside b{color:var(--warn);font-size:15px}
+.tside p{margin:6px 0 10px;font-size:14px;color:var(--ink);line-height:1.5}
+.tside button{width:100%}
+#tour.live .tcatch{display:none}
+#tour.live{pointer-events:none}
+#tour.live .tbub,#tour.live .tside{pointer-events:auto}
+body.touring .dd,body.touring .menu{z-index:70}
+body.touring .log{z-index:61}
+.menu label.btn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;background:none;text-align:left;min-height:40px;padding:6px 8px;border-radius:4px;cursor:pointer}
+.menu label.btn:hover{background:#3a2f22}
+.rsec{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:14px 2px 8px}
+.rsec:first-child{margin-top:0}
+.rsec.show{color:var(--ok)}
+.rsec.hide{color:#ff8b7d}
+.rsec-dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+.card.rule.is-show{border-left:4px solid var(--ok)}
+.card.rule.is-hide{border-left:4px solid #d0574a}
+.card.rule.is-hide .rhead{background:#1a1612}
+.card.rule.is-hide .rhead:hover{background:#221c16}
+.card.rule.is-hide .rname{color:#cbbfa9}
+.rpill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.rpill.show{background:#24391f;color:#8fd28a;border:1px solid #3e5e3b}
+.rpill.hide{background:#3a1f1b;color:#ff9e92;border:1px solid #6b3730}
+#rules{position:relative}
+#rules.has-conf{padding-left:34px}
+.clines{position:absolute;left:0;top:0;width:34px;pointer-events:none;overflow:visible}
+.cbadge{font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;margin-left:6px;background:#3a2e17;color:#f0bb57;border:1px solid #6b5223;white-space:nowrap}
+.cbadge.part{background:#26221c;color:#b9ad96;border-color:#4a4034;border-style:dashed}
+.cdetail{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.cline{font-size:14px;color:#f0bb57;background:#2a2216;border:1px solid #6b5223;border-radius:6px;padding:8px 10px;line-height:1.5}
+.cline.part{color:#c9bda6;background:#211d17;border-color:#4a4034;border-style:dashed}
+.cline .sm{margin-left:6px;min-height:28px;padding:1px 8px;font-size:12px}
+.card.rule.flash{outline:2px solid var(--gold);outline-offset:2px}
+.loaderr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:12px 14px;border-radius:8px;background:#3a1f1b;border:1px solid #6b3730;color:#ffcbc4;font-size:15px}
+.loaderr[hidden]{display:none}
+.loaderr b{color:#ff9e92}
+.loaderr .sm{margin-left:auto}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 @media(prefers-reduced-motion:no-preference){.drop{animation:fall .35s ease-out both}@keyframes fall{from{transform:translateY(-14px);opacity:0}}}
 @media(max-width:600px){.gitems{gap:28px 14px;padding-top:48px}.list .item{grid-template-columns:1fr}td,th{font-size:13px;padding:6px 4px}}
@@ -221,8 +275,10 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <div><h1>POE 한글 필터 편집기</h1><div class="meta" id="meta">NeverSink 필터를 열면 시작해요</div></div>
   <div class="gs" id="gsWrap" hidden><input id="gs" data-pick="gs" placeholder="아이템 검색: 칼란드라, 신성한 오브, 의사…" autocomplete="off" aria-label="아이템 검색"></div>
   <div class="row">
-    <label class="btn" for="fileIn" style="display:inline-flex;align-items:center">필터 열기</label>
-    <input type="file" id="fileIn" hidden>
+    <button id="openBtn" aria-haspopup="menu">필터 열기 ▾</button>
+    <input type="file" id="fileIn" accept=".filter" hidden>
+    <input type="file" id="fileInOnline" hidden>
+    <button id="helpBtn" title="사용법 따라하기">튜토리얼</button>
     <button id="fontBtn" title="글꼴 바꾸기">글꼴</button>
     <button id="resetBtn" hidden>초기화</button>
     <button id="undoBtn" disabled>되돌리기</button>
@@ -237,22 +293,24 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 </section>
 
 <main class="wrap">
+  <div class="loaderr" id="loadErr" hidden role="alert"></div>
   <div id="emptyBox" class="empty start" style="margin-top:22px">
     <h2>지금 게임에서 쓰는 필터를 올려 주세요</h2>
     <p class="hint" style="margin:6px 0 18px">이 화면에 끌어다 놓거나 아래 버튼으로 열면 돼요. 파일은 이 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
     <div class="steps">
-      <div class="stepc"><b>내 컴퓨터에 받아 둔 필터</b><span>문서 → My Games → Path of Exile 폴더의 <code>.filter</code> 파일</span></div>
-      <div class="stepc"><b>온라인 필터 (게임에서 구독한 필터)</b><span>같은 폴더 안 <code>OnlineFilters</code> 폴더의 파일. 이름이 <code>KKmoMLf1</code>처럼 영문·숫자로만 돼 있어요.</span></div>
+      <div class="stepc"><b>내 컴퓨터에 받아 둔 필터</b><span>문서 → My Games → Path of Exile 폴더의 <code>.filter</code> 파일</span><label class="btn pri" for="fileIn" style="display:inline-flex;align-items:center;justify-content:center;margin-top:6px">.filter 파일 고르기</label></div>
+      <div class="stepc"><b>온라인 필터 (게임에서 구독한 필터)</b><span>같은 폴더 안 <code>OnlineFilters</code> 폴더의 파일. 이름이 <code>KKmoMLf1</code>처럼 영문·숫자로만 돼 있어요.</span><label class="btn" for="fileInOnline" style="display:inline-flex;align-items:center;justify-content:center;margin-top:6px">온라인 필터 고르기</label></div>
     </div>
     <div class="row" style="justify-content:center;margin-top:18px">
-      <label class="btn pri" for="fileIn" style="display:inline-flex;align-items:center">필터 파일 고르기</label>
-      <button id="pickFromGame" hidden>게임 폴더에서 고르기</button>
+      <button id="pickFromGame" hidden>게임 폴더에서 한 번에 고르기</button>
     </div>
+    <div class="trybox"><span>필터를 올리기 전에 먼저 써 보고 싶다면</span><button id="trySample">예시 필터로 둘러보기</button><small class="hint">NeverSink 3-STRICT 기본 필터가 열려요</small></div>
     <div id="gameList" class="glist" hidden></div>
     <p class="hint" style="margin-top:16px">맨 위에 직접 넣어 둔 규칙이 있으면 자동으로 "내 규칙"으로 가져와요. 필터가 아직 없다면 <a href="https://www.filterblade.xyz/?game=Poe1" target="_blank" rel="noopener" style="color:var(--gold)">FilterBlade</a>에서 받을 수 있어요.</p>
   </div>
 
   <div id="app" hidden>
+    <div class="samplebar" id="sampleBar" hidden><span><b>예시 필터로 둘러보는 중이에요</b> (NeverSink 3-STRICT 기본). 여기서 만든 규칙은 <b>보관함</b>에 넣어 두면, 내 필터를 열고 원할 때 적용할 수 있어요.</span><button class="sm" id="openBtn2" aria-haspopup="menu">내 필터 열기 ▾</button></div>
     <nav class="tabs" role="tablist" id="tabs">
       <button role="tab" data-t="rules" aria-selected="true">내 규칙</button>
       <button role="tab" data-t="view">기본 필터 보기</button>
@@ -264,7 +322,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
     <section data-p="rules">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <p class="hint" style="margin:0">위에 있을수록 먼저 적용돼요. NeverSink 규칙보다 항상 먼저예요.</p>
-        <div class="row"><button id="rulesMerge" class="sm" hidden></button><button id="rulesAll" class="sm">모두 펼치기</button><button id="addShow">+ 강조 규칙</button><button id="addHide">+ 숨김 규칙</button></div>
+        <div class="row"><button id="libBtn" class="sm">보관함</button><button id="rulesMerge" class="sm" hidden></button><button id="rulesAll" class="sm">모두 펼치기</button><button id="addShow">+ 강조 규칙</button><button id="addHide">+ 숨김 규칙</button></div>
       </div>
       <div id="rules"></div>
     </section>
@@ -347,6 +405,12 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   한글 아이템 이름: <a href="https://github.com/SnosMe/awakened-poe-trade" style="color:var(--gold)">Awakened PoE Trade</a> 데이터 (MIT 라이선스, © Alexander Drozdov), 일부는 <a href="https://poedb.tw/kr" style="color:var(--gold)">poedb.tw</a>에서 확인.</p></footer>
 </main>
 <aside id="log" class="log" hidden aria-label="방금 한 작업"></aside>
+<div id="tour" hidden><div class="tcatch"></div><div class="thole" id="tHole"></div>
+  <div class="tbub" id="tBub" role="dialog" aria-modal="true" aria-labelledby="tTitle" aria-describedby="tText">
+    <div class="tstep" id="tStep"></div><h2 id="tTitle"></h2><div id="tText"></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="sm" id="tSkip">건너뛰기</button><div class="row"><button class="sm" id="tPrev">이전</button><button class="pri" id="tNext">다음</button></div></div>
+  </div>
+  <div class="tside" id="tSide" hidden><b id="tSideT"></b><p id="tSideX"></p><button class="pri" id="tSideB"></button><button id="tSideB2" style="margin-top:6px"></button></div></div>
 <div class="dlgbg" id="fontDlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fdT" style="width:min(560px,100%)">
   <h2 id="fdT">글꼴</h2>
   <p class="hint" style="margin-top:0">게임처럼 보이게 하려면 <b>게임 글꼴</b>을 고르세요. 윈도우 글꼴 폴더의 Spoqa Han Sans Neo / Noto Sans CJK TC 자리에 덮어씌운 글꼴이 그대로 쓰여요. 고른 글꼴은 이 브라우저에만 저장돼요.</p>
@@ -373,10 +437,18 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <p class="hint" id="saveWhere" style="margin:8px 2px 0"></p>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="svCancel">취소</button><button class="pri" type="submit">저장</button></div>
 </form></div>
+<div class="dlgbg" id="libDlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="libT" style="width:min(560px,100%)">
+  <h2 id="libT">내 규칙 보관함</h2>
+  <p class="hint" style="margin-top:0">필터마다 내 규칙은 따로예요. 여기에 넣어 둔 규칙만, 원할 때 지금 필터에 적용해요.</p>
+  <div class="row" style="flex-wrap:nowrap"><input id="libName" placeholder="이름 (예: 내 기본 숨김)" style="flex:1;min-width:0"><button class="pri" id="libSave">지금 작업 넣어 두기</button></div>
+  <p class="hint" id="libNow" style="margin:6px 2px 0"></p>
+  <div id="libList" style="margin-top:14px;max-height:50vh;overflow:auto"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="libClose">닫기</button></div>
+</div></div>
 <div class="dlgbg" id="resetDlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rdT">
   <h2 id="rdT">무엇을 초기화할까요?</h2>
-  <button class="dopt" data-rs="close"><b>필터만 닫기</b><span>열어 둔 필터 파일만 닫아요. 내 규칙, 티어 옮긴 것, 사운드, 번역은 그대로 남아서 다른 필터를 열면 다시 적용돼요.</span></button>
-  <button class="dopt danger" data-rs="all"><b>전부 처음으로</b><span>필터 파일과 함께 내 규칙, 티어 옮긴 것, 바꾼 모양, 사운드 설정, 직접 넣은 번역까지 모두 지워요.</span></button>
+  <button class="dopt" data-rs="close"><b>필터만 닫기</b><span>열어 둔 필터를 닫아요. 저장하지 않은 작업은 보관함에 자동으로 넣어 둬요. 직접 넣은 번역은 그대로 남아요.</span></button>
+  <button class="dopt danger" data-rs="all"><b>전부 처음으로</b><span>필터 파일과 함께 내 규칙, 티어 옮긴 것, 바꾼 모양, 사운드 설정, 직접 넣은 번역까지 모두 지워요. 보관함은 지우지 않아요.</span></button>
   <label class="chk" style="margin:4px 2px 0"><input type="checkbox" id="rsSnd"> 올린 사운드 파일도 지우기</label>
   <p class="hint" style="margin:8px 2px 0">지우기 전에 설정이 필요하면 "내보내기·백업" 탭에서 설정 저장(.json)을 먼저 해 두세요.</p>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="rsCancel">취소</button></div>
@@ -824,6 +896,22 @@ function condCount(r){return r.cond.filter(c=>c.trim()).length;}
 function chips(kind,vals){return vals.map((v,j)=>`<span class="chip" title="${esc(v)}">${esc(kind==='cls'?clsKo(v):ko(v))}<button class="x" data-rm="${kind}" data-j="${j}" aria-label="${esc(kind==='cls'?clsKo(v):ko(v))} 빼기">×</button></span>`).join('');}
 let openRules=new Set((()=>{try{return JSON.parse(localStorage.getItem('dfe-ropen')||'[]')}catch(e){return []}})());
 const saveROpen=()=>LS.set('dfe-ropen',JSON.stringify([...openRules]));
+let CONF=[];
+function clsList(r){return r.cls.split('\n').map(x=>x.trim()).filter(Boolean);}
+function ruleConflicts(){const out=[];const R=S.rules;
+  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!a.on||!b.on)continue;if((a.action==='Hide')===(b.action==='Hide'))continue;if(!a.baseExact||!b.baseExact)continue;
+    const items=a.base.filter(x=>b.base.includes(x));if(!items.length)continue;const ca=clsList(a),cb=clsList(b);if(ca.length&&cb.length&&!ca.some(x=>cb.includes(x)))continue;
+    out.push({i,j,items,partial:a.cond.some(c=>c.trim())});}
+  return out;}
+function confDetail(k){const C=confOf(k);if(!C.length)return '';const R=S.rules;
+  return `<div class="cdetail">${C.map(c=>{const up=R[c.i],lo=R[c.j];const me=c.i===k;const other=me?c.j:c.i;
+    const what=lo.action==='Hide'?'숨김은':'강조는';
+    const msg=c.partial?`<b>${esc(itemsText(c.items))}</b>: ${c.i+1}번 규칙(${esc(rulePill(up))}, ${esc(ruleSummary(up))})에 맞을 때는 ${c.i+1}번이, 아닐 때는 ${c.j+1}번 규칙이 적용돼요.`
+      :`<b>${esc(itemsText(c.items))}</b>: 위에 있는 ${c.i+1}번 규칙(${esc(rulePill(up))})이 먼저 적용돼서 ${c.j+1}번 규칙의 ${what} 이 아이템에 적용되지 않아요.`;
+    return `<div class="cline${c.partial?' part':''}">⚠ ${msg} <button class="sm" data-goto-rule="${other}">${other+1}번 보기</button></div>`;}).join('')}</div>`;}
+function confOf(k){return CONF.filter(c=>c.i===k||c.j===k);}
+function itemsText(items){return items.slice(0,2).map(ko).join(', ')+(items.length>2?` 외 ${items.length-2}`:'');}
+function rulePill(r){if(r.action!=='Hide')return '강조';if(r.auto==='Hide1')return '1개만 숨김';if(r.auto==='HideS')return '전부 숨김';if(r.cond.some(c=>/^StackSize\s*(==|=)?\s*1$/.test(c.trim())))return '1개만 숨김';return '숨김';}
 function ruleName(r){return r.note&&r.note.trim()?r.note.trim():ruleTitle(r);}
 function ruleSummary(r){const P2=[];const cls=r.cls.split('\n').map(s=>s.trim()).filter(Boolean);
   if(cls.length)P2.push(cls.slice(0,2).map(clsKo).join(', ')+(cls.length>2?` 외 ${cls.length-2}`:''));
@@ -838,12 +926,14 @@ function cardHtml(r,i){const open=openRules.has(r.id);const cls=r.cls.split('\n'
   const head=`<div class="rhead" role="button" tabindex="0" draggable="true" aria-expanded="${open}" aria-label="${esc(ruleName(r))} ${open?'접기':'펼치기'}">
     <span class="arrow" aria-hidden="true">▸</span>
     <span class="rnum" title="끌어서 순서 바꾸기"><span class="grip" aria-hidden="true">⠿</span>${i+1}</span>
-    <div class="rlab">${labelHtml(st,ruleTitle(r),r.action==='Hide'||!r.on,ruleRarity(r),r.base[0])}</div>
-    <div class="rinfo"><div class="rname">${esc(ruleName(r))}${r.note&&r.note.trim()?'':' <span class="auto">자동 이름</span>'}${bad?' <span class="badge hide">확인 필요</span>':''}</div><div class="tdesc">${r.action==='Hide'?'숨김':'표시'} · ${esc(ruleSummary(r))}</div></div>
+    <span class="rpill ${r.action==='Hide'?'hide':'show'}">${esc(rulePill(r))}</span>
+    <div class="rlab">${r.action==='Hide'?'':labelHtml(st,ruleTitle(r),!r.on,ruleRarity(r),r.base[0])}</div>
+    <div class="rinfo"><div class="rname">${esc(ruleName(r))}${r.note&&r.note.trim()?'':' <span class="auto">자동 이름</span>'}${bad?' <span class="badge hide">확인 필요</span>':''}${(()=>{const C=confOf(i);if(!C.length)return '';const full=C.some(c=>!c.partial);const lower=C.some(c=>c.j===i&&!c.partial);const txt=lower?'위 규칙에 가려짐':full?'아래 규칙과 충돌':'부분 겹침';const tip=C.map(c=>`${itemsText(c.items)}: ${c.i+1}번과 ${c.j+1}번`).join(' / ');return ` <span class="cbadge${full?'':' part'}" title="${esc(tip)}">⚠ ${txt}</span>`;})()}</div><div class="tdesc">${esc(ruleSummary(r))}</div></div>
     <div class="row rbtns"><label class="chk" title="이 규칙 켜기/끄기"><input type="checkbox" data-k="on" ${r.on?'checked':''}> 켜짐</label><button class="sm" data-mv="-1" ${i?'':'disabled'} aria-label="위로">↑</button><button class="sm" data-mv="1" ${i<S.rules.length-1?'':'disabled'} aria-label="아래로">↓</button></div>
   </div>`;
-  if(!open)return `<div class="card rule${r.on?'':' off'}" data-i="${i}">${head}</div>`;
-  return `<div class="card rule open${r.on?'':' off'}" data-i="${i}">${head}
+  const ak=r.action==='Hide'?' is-hide':' is-show';
+  if(!open)return `<div class="card rule${ak}${r.on?'':' off'}" data-i="${i}">${head}</div>`;
+  return `<div class="card rule open${ak}${r.on?'':' off'}" data-i="${i}">${head}
    <div class="rbody">
    <div class="row" style="justify-content:space-between">
     <div class="row">
@@ -858,16 +948,29 @@ function cardHtml(r,i){const open=openRules.has(r.id);const cls=r.cls.split('\n'
      <label class="chk"><input type="checkbox" data-k="partial" ${r.baseExact?'':'checked'}> 이름 일부만 맞아도 포함 (예: "Essence of"로 모든 에센스)</label></div>
    </div>
    <details ${condCount(r)?'open':''} style="margin-top:10px"><summary>조건 더 걸기${condCount(r)?` (${condCount(r)}개 사용 중)`:''}</summary>${condEditor(r)}</details>
-   <div class="ws">${warnHtml(W)}</div>
+   <div class="ws">${warnHtml(W)}</div>${confDetail(i)}
    <details ${r.action==='Show'?'open':''} style="margin-top:10px"><summary>모양·사운드</summary><div class="sty">${styleEditor(r.style)}</div></details>
    </div>
   </div>`;}
 function renderRules(){
   const box=$('#rules');
   if(!S.rules.length){box.innerHTML='<div class="card"><p class="hint">내 규칙이 없어요. "+ 강조 규칙"이나 "+ 숨김 규칙"으로 만들거나, 아이템 검사 탭에서 바로 추가할 수 있어요.</p></div>';return;}
-  box.innerHTML=S.rules.map(cardHtml).join('');{const mg=mergeGroups();const mb=$('#rulesMerge');const cnt=mg.reduce((a,x)=>a+x.length-1,0);mb.hidden=!cnt;mb.textContent=`같은 조건 규칙 합치기 (${cnt})`;mb.title='조건과 모양이 똑같고 아이템만 다른 규칙들을 하나로 합쳐요';}const ra=$('#rulesAll');if(ra)ra.textContent=S.rules.every(r=>openRules.has(r.id))?'모두 접기':'모두 펼치기';
+  CONF=ruleConflicts();let html='';const runs=S.rules.reduce((n,r,i)=>n+(i===0||(r.action==='Hide')!==(S.rules[i-1].action==='Hide')?1:0),0);const mixed=runs>2;S.rules.forEach((r,i)=>{const a=r.action==='Hide'?'Hide':'Show';const prev=i?(S.rules[i-1].action==='Hide'?'Hide':'Show'):null;
+    if(a!==prev){let n=0;for(let j=i;j<S.rules.length&&((S.rules[j].action==='Hide'?'Hide':'Show')===a);j++)n++;
+      html+=`<div class="rsec ${a==='Hide'?'hide':'show'}"><span class="rsec-dot" aria-hidden="true"></span>${a==='Hide'?'숨기는 규칙':'강조하는 규칙'} · ${n}개${prev&&mixed?'<span class="hint" style="margin-left:6px;font-weight:400">(위에 있는 규칙이 먼저 적용돼요)</span>':''}</div>`;}
+    html+=cardHtml(r,i);});
+  box.innerHTML=html+'<svg class="clines" aria-hidden="true"></svg>';box.classList.toggle('has-conf',CONF.length>0);requestAnimationFrame(drawConflicts);{const mg=mergeGroups();const mb=$('#rulesMerge');const cnt=mg.reduce((a,x)=>a+x.length-1,0);mb.hidden=!cnt;mb.textContent=`같은 조건 규칙 합치기 (${cnt})`;mb.title='조건과 모양이 똑같고 아이템만 다른 규칙들을 하나로 합쳐요';}const ra=$('#rulesAll');if(ra)ra.textContent=S.rules.every(r=>openRules.has(r.id))?'모두 접기':'모두 펼치기';
 }
-function renderCard(i){const old=$(`#rules .card[data-i="${i}"]`);if(!old)return renderRules();const open=[...old.querySelectorAll('details')].map(d=>d.open);const t=document.createElement('div');t.innerHTML=cardHtml(S.rules[i],i);const nc=t.firstElementChild;nc.querySelectorAll('details').forEach((d,j)=>{if(open[j]!=null)d.open=open[j];});old.replaceWith(nc);}
+function drawConflicts(){const box=$('#rules');const svg=box&&box.querySelector('.clines');if(!svg)return;if(!CONF.length){svg.innerHTML='';return;}
+  const H=box.scrollHeight;svg.setAttribute('height',H);svg.style.height=H+'px';const lanes=[];let parts='';
+  const yOf=k=>{const c=box.querySelector(`.card[data-i="${k}"]`);if(!c)return null;const h=c.querySelector('.rhead');return c.offsetTop+(h?h.offsetHeight/2:20);};
+  const sorted=CONF.slice().sort((a,b)=>(a.j-a.i)-(b.j-b.i));
+  for(const c of sorted){const y1=yOf(c.i),y2=yOf(c.j);if(y1==null||y2==null)continue;let lane=0;while(lanes[lane]&&lanes[lane].some(([a,b])=>!(y2<a||y1>b)))lane++;(lanes[lane]=lanes[lane]||[]).push([y1,y2]);
+    const x=22-lane*7;const col=c.partial?'#a99c84':'#e0a63c';const dash=c.partial?' stroke-dasharray="4 3"':'';
+    parts+=`<path d="M30 ${y1} H${x} V${y2} H30" fill="none" stroke="${col}" stroke-width="2"${dash}/><circle cx="30" cy="${y1}" r="3" fill="${col}"/><circle cx="30" cy="${y2}" r="3" fill="${col}"/>`;}
+  svg.innerHTML=parts;}
+const confRO=new ResizeObserver(()=>{if(tab==='rules')drawConflicts();});confRO.observe($('#rules'));
+function renderCard(i){const before=JSON.stringify(CONF);CONF=ruleConflicts();if(JSON.stringify(CONF)!==before)return renderRules();const old=$(`#rules .card[data-i="${i}"]`);if(!old)return renderRules();const open=[...old.querySelectorAll('details')].map(d=>d.open);const t=document.createElement('div');t.innerHTML=cardHtml(S.rules[i],i);const nc=t.firstElementChild;nc.querySelectorAll('details').forEach((d,j)=>{if(open[j]!=null)d.open=open[j];});old.replaceWith(nc);}
 function warnHtml(W){return W.map(w=>`<div class="warn ${w[0]}">⚠ ${esc(w[1])}</div>`).join('');}
 function makeRule(action){return {id:'r'+Date.now().toString(36),on:true,action,note:'',cls:'',clsExact:true,base:[],baseExact:true,cond:[],style:action==='Show'?{size:45,text:[255,0,0,255],border:[255,0,0,255],bg:[255,255,255,255],effect:{color:'Red',temp:false},icon:{size:0,color:'Red',shape:'Star'},sound:{file:'3uniques.mp3',vol:300}}:{},extraStyle:[]};}
 function newRule(action){commit(action==='Show'?'강조 규칙 추가':'숨김 규칙 추가');const r=makeRule(action);openRules.add(r.id);saveROpen();S.rules.unshift(r);renderRules();changed();return r;}
@@ -881,10 +984,34 @@ $('#rules').addEventListener('drop',e=>{if(rDrag==null)return;const card=e.targe
   let to=+card.dataset.i+(card.classList.contains('drop-after')?1:0);clearRDrop();if(to>from)to--;if(to===from)return;
   const r=S.rules[from];commit('규칙 순서 변경',`${ruleName(r)} ${from+1}번 → ${to+1}번`);S.rules.splice(from,1);S.rules.splice(to,0,r);renderRules();changed();toast(`${ruleName(r)}: ${to+1}번째로 옮겼어요.`);});
 $('#rules').addEventListener('dragend',()=>{rDrag=null;clearRDrop();});
+function renderLib(){const L=libGet();$('#libNow').textContent='지금 작업: '+workSummary(S);$('#libSave').disabled=workCount()===0;
+  $('#libList').innerHTML=L.length?L.map(x=>`<div class="libi" data-id="${esc(x.id)}"><div><b>${esc(x.name)}</b>${x.auto?' <small class="hint">자동 보관</small>':''} <small class="hint">· ${new Date(x.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div><div class="hint">${esc(workSummary(x))}</div><div class="row"><button class="sm pri" data-la="add">지금 규칙에 더하기</button><button class="sm" data-la="rep">지금 규칙과 바꾸기</button><button class="sm" data-la="ren">이름 바꾸기</button><button class="sm" data-la="del">삭제</button></div></div>`).join(''):'<p class="hint">아직 보관한 규칙이 없어요. 위에서 이름을 적고 "지금 작업 넣어 두기"를 눌러 보세요.</p>';}
+function openLib(){if(!P){toast('먼저 필터를 열어 주세요.');return;}renderLib();$('#libName').value='';$('#libDlg').hidden=false;$('#libName').focus();}
+function applyLib(x,mode){const keys=new Set(P.segs.filter(s2=>s2.kind==='block').map(s2=>s2.key));commit(mode==='rep'?'보관함 규칙으로 바꾸기':'보관함 규칙 더하기',x.name);
+  const r=JSON.parse(JSON.stringify(x.rules||[]));let ov=0,mv=0;
+  if(mode==='rep'){S.rules=r;S.ov={};S.mv={};S.sound={map:{},vol:null,mute:!!S.sound.mute};}else S.rules=S.rules.concat(r);
+  for(const [k,v] of Object.entries(x.ov||{}))if(keys.has(k)){S.ov[k]=JSON.parse(JSON.stringify(v));ov++;}
+  for(const [b2,k] of Object.entries(x.mv||{}))if(keys.has(k)){S.mv[b2]=k;mv++;}
+  if(x.sound){Object.assign(S.sound.map,x.sound.map||{});if(x.sound.vol)S.sound.vol=x.sound.vol;}
+  const mg=mergeSameRules();placeAutoRules();changed();refreshTiers();if(tab==='rules')renderRules();
+  const skip=Object.keys(x.ov||{}).length-ov+Object.keys(x.mv||{}).length-mv;
+  toast(`"${x.name}"을(를) ${mode==='rep'?'적용했어요':'더했어요'}. 규칙 ${r.length}개${mg?` (같은 조건 ${mg}개는 합침)`:''}${skip?` · 이 필터에 없는 티어라서 ${skip}개는 건너뛰었어요`:''}.`);}
+$('#libBtn').onclick=openLib;$('#libClose').onclick=()=>$('#libDlg').hidden=true;
+$('#libDlg').addEventListener('click',e=>{if(e.target.id==='libDlg')$('#libDlg').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#libDlg').hidden)$('#libDlg').hidden=true;});
+$('#libSave').onclick=()=>{if(!workCount())return;const nm=$('#libName').value.trim()||(fileName||'내 규칙').replace(/\.filter$/i,'')+' 규칙';libAdd(nm,snapWork(),false);renderLib();$('#libName').value='';toast(`보관함에 "${nm}"을(를) 넣어 뒀어요.`);};
+$('#libName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#libSave').click();});
+$('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-la]');if(!b)return;const id=b.closest('.libi').dataset.id;const L=libGet();const x=L.find(y=>y.id===id);if(!x)return;const a=b.dataset.la;
+  if(a==='add'||a==='rep'){if(a==='rep'&&workCount()&&b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 바꿔요';setTimeout(()=>{b.dataset.arm='';b.textContent='지금 규칙과 바꾸기';},3500);return;}applyLib(x,a);$('#libDlg').hidden=true;}
+  else if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{b.dataset.arm='';b.textContent='삭제';},3500);return;}libPut(L.filter(y=>y.id!==id));renderLib();}
+  else if(a==='ren'){const bb=b.closest('.libi').querySelector('b');const inp=document.createElement('input');inp.value=x.name;inp.style.width='70%';bb.replaceWith(inp);inp.focus();inp.select();
+    const done=ok=>{if(done.d)return;done.d=1;const nm=inp.value.trim();if(ok&&nm&&nm!==x.name){x.name=nm;x.auto=false;libPut(L);}renderLib();};
+    inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')done(true);else if(ev.key==='Escape'){ev.stopPropagation();done(false);}});inp.addEventListener('blur',()=>done(true));}});
 $('#rulesMerge').onclick=()=>{const before=S.rules.length;commit('같은 조건 규칙 합치기',`${mergeGroups().reduce((a,x)=>a+x.length-1,0)}개 합침`);const n=mergeSameRules();renderRules();changed();toast(`규칙 ${n}개를 합쳤어요. (${before}개 → ${S.rules.length}개)`);};
 $('#rulesAll').onclick=()=>{const all=S.rules.length&&S.rules.every(r=>openRules.has(r.id));S.rules.forEach(r=>all?openRules.delete(r.id):openRules.add(r.id));saveROpen();renderRules();};
 $('#addShow').onclick=()=>newRule('Show');$('#addHide').onclick=()=>newRule('Hide');
 $('#rules').addEventListener('click',e=>{
+  const gt=e.target.closest('[data-goto-rule]');if(gt){const k=+gt.dataset.gotoRule;const c=$(`#rules .card[data-i="${k}"]`);if(c){try{c.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){}c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400);}return;}
   const card=e.target.closest('.card[data-i]');if(!card)return;const i=+card.dataset.i;const r=S.rules[i];
   const hd=e.target.closest('.rhead');if(hd&&!e.target.closest('button,input,select,label,a,[data-play]')){if(openRules.has(r.id))openRules.delete(r.id);else openRules.add(r.id);saveROpen();renderCard(i);const nh=$(`#rules .card[data-i="${i}"] .rhead`);if(nh)nh.focus();return;}
   const b=e.target.closest('button');
@@ -912,7 +1039,7 @@ $('#rules').addEventListener('input',e=>{const card=e.target.closest('.card[data
   if(card.classList.contains('open')){const sv=card.querySelector('[data-s="size-v"]');if(sv)sv.textContent=r.style.size||'기본';
   card.querySelector('.rbody .drop').outerHTML=dropHtml(r.style,ruleTitle(r),r.action==='Hide','',ruleRarity(r),r.base[0]);
   card.querySelector('.ws').innerHTML=warnHtml(warnings(r));}
-  if(!e.target.closest('.rhead'))refreshHead(card,r);
+  if(!e.target.closest('.rhead'))refreshHead(card,r);{const b4=JSON.stringify(CONF);CONF=ruleConflicts();if(JSON.stringify(CONF)!==b4){[...document.querySelectorAll('#rules .card[data-i]')].forEach(c=>{if(c!==card)refreshHead(c,S.rules[+c.dataset.i]);});refreshHead(card,r);}requestAnimationFrame(drawConflicts);}
   const sm=card.querySelector('.rbody details>summary');if(sm){const n=condCount(r);sm.textContent='조건 더 걸기'+(n?` (${n}개 사용 중)`:'');}
   card.classList.toggle('off',!r.on);changed();});
 document.addEventListener('input',e=>{if(e.target.matches('[data-s="size"]'))e.target.dataset.had='1';},true);
@@ -1019,10 +1146,12 @@ let menuFor=null;
 function openMenu(anchor,base,fromKey){
   const F=blockByKey(fromKey);const tiers=P.segs.filter(s=>s.kind==='block'&&!s.custom&&s.type===F.type&&EFF.has(s.key));
   menuFor={base};
-  MENU.innerHTML=`<div class="mh">${esc(ko(base))} 옮기기 (${esc(typeKo(F.type))})</div>`+tiers.map(s=>{const {action,st}=tierStyle(s);return `<button data-to="${esc(s.key)}" class="${s.key===fromKey?'cur':''}"><span>${esc(tierName(s))}${s.key===fromKey?' (지금)':''}</span>${labelHtml({...st,size:Math.min(st.size||32,32)},ko(base),action==='Hide',rarOf(s))}</button>`;}).join('')
-   +`<div class="mh">내 규칙으로 (기본 필터는 그대로)</div>${stackable(base)?`<button data-my="Hide1"${autoKindOf(base)==='Hide1'?' class="cur"':''}><span>1개짜리만 숨기기</span><small class="hint">2개 이상이면 보여요</small></button>`:''}<button data-my="Hide"${/^Hide(S)?$/.test(autoKindOf(base)||'')?' class="cur"':''}><span>항상 숨기기</span></button><button data-my="Show"${autoKindOf(base)==='Show'?' class="cur"':''}><span>항상 강조하기</span></button>${autoKindOf(base)?`<button data-myrm><span>내 규칙에서 빼기</span></button>`:''}<button data-info><span>자세히 보기</span></button>`;
+  MENU.innerHTML=`<div class="mh">${esc(ko(base))} · 내 규칙으로 (기본 필터는 그대로)</div>${stackable(base)?`<button data-my="Hide1"${autoKindOf(base)==='Hide1'?' class="cur"':''}><span>1개만 숨기기</span><small class="hint">2개 이상이면 보여요</small></button>`:''}<button data-my="Hide"${/^Hide(S)?$/.test(autoKindOf(base)||'')?' class="cur"':''}><span>${stackable(base)?'개수 상관없이 숨기기':'항상 숨기기'}</span></button><button data-my="Show"${autoKindOf(base)==='Show'?' class="cur"':''}><span>항상 강조하기</span></button>${autoKindOf(base)?`<button data-myrm><span>내 규칙에서 빼기</span></button>`:''}`
+   +`<div class="mh">다른 티어로 옮기기 (${esc(typeKo(F.type))})</div>`+tiers.map(s=>{const {action,st}=tierStyle(s);return `<button data-to="${esc(s.key)}" class="${s.key===fromKey?'cur':''}"><span>${esc(tierName(s))}${s.key===fromKey?' (지금)':''}</span>${labelHtml({...st,size:Math.min(st.size||32,32)},ko(base),action==='Hide',rarOf(s))}</button>`;}).join('')
+   +`<button data-info><span>자세히 보기</span></button>`;
   const rc=anchor.getBoundingClientRect();MENU.hidden=false;MENU.style.left=Math.max(8,Math.min(rc.left+scrollX,scrollX+innerWidth-MENU.offsetWidth-8))+'px';MENU.style.top=(rc.bottom+scrollY+4)+'px';
   const f=MENU.querySelector('button');if(f)f.focus();
+  tourEvent('menu',base);
 }
 function closeMenu(){MENU.hidden=true;menuFor=null;}
 MENU.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!menuFor)return;const base=menuFor.base;closeMenu();
@@ -1052,11 +1181,20 @@ onTiers('input',e=>{const card=e.target.closest('.tier');if(!card||!e.target.clo
   const e2=EFF.get(k);card.querySelector('.drop').outerHTML=dropHtml(ns,e2&&e2.vals.length?ko(e2.vals[0]):(describe(blk)||tierName(blk)),(ov.action||blk.action)==='Hide','',rarOf(blk),e2&&e2.vals[0]);changed();});
 
 // ---------- auto rules from search ----------
-const AUTO={Hide:{label:'항상 숨기기',note:'검색에서 숨긴 아이템',action:'Hide'},HideS:{label:'항상 숨기기',note:'검색에서 숨긴 쌓이는 아이템',action:'Hide'},Hide1:{label:'1개짜리만 숨기기',note:'1개짜리만 숨김',action:'Hide',cond:['StackSize == 1']},Show:{label:'항상 강조하기',note:'검색에서 강조한 아이템',action:'Show'}};
+const AUTO={Hide:{label:'항상 숨기기',note:'검색으로 숨긴 아이템',action:'Hide',ord:3},HideS:{label:'개수 상관없이 숨기기',note:'검색으로 전부 숨기는 Stackable 아이템',action:'Hide',ord:2},Hide1:{label:'1개만 숨기기',note:'검색으로 1개만 숨기는 Stackable 아이템',action:'Hide',cond:['StackSize == 1'],ord:1},Show:{label:'항상 강조하기',note:'검색으로 강조한 아이템',action:'Show',ord:0}};
+const OLD_NOTES={'검색에서 숨긴 아이템':'Hide','1개짜리만 숨김':'Hide1','검색에서 숨긴 쌓이는 아이템':'HideS','검색에서 강조한 아이템':'Show'};
+// where an auto rule belongs: Show rules first, then auto hide rules (1개만 → 전부 → 그 밖), then the rest
+function autoInsertIndex(kind){const A=AUTO[kind];let lastShow=-1;S.rules.forEach((r,i)=>{if(r.action==='Show'&&!(r.auto&&AUTO[r.auto].action==='Hide'))lastShow=i;});
+  if(A.action==='Show'){return lastShow+1;}
+  let pos=lastShow+1;for(let i=lastShow+1;i<S.rules.length;i++){const r=S.rules[i];if(r.auto&&AUTO[r.auto]&&AUTO[r.auto].action==='Hide'){if(AUTO[r.auto].ord<A.ord)pos=i+1;else break;}else break;}return pos;}
+function placeAutoRules(){const autos=S.rules.filter(r=>r.auto&&AUTO[r.auto]&&AUTO[r.auto].action==='Hide');if(!autos.length)return;S.rules=S.rules.filter(r=>!autos.includes(r));autos.sort((a,b)=>AUTO[a.auto].ord-AUTO[b.auto].ord);for(const r of autos){S.rules.splice(autoInsertIndex(r.auto),0,r);}}
 function splitAutoHide(){if(!P)return 0;const r=S.rules.find(x=>x.auto==='Hide');if(!r)return 0;const mv=r.base.filter(stackable);if(!mv.length)return 0;
-  let t=S.rules.find(x=>x.auto==='HideS');if(!t){t=makeRule('Hide');t.auto='HideS';t.note=AUTO.HideS.note;t.on=r.on;S.rules.splice(S.rules.indexOf(r)+1,0,t);}
+  let t=S.rules.find(x=>x.auto==='HideS');if(!t){t=makeRule('Hide');t.auto='HideS';t.note=AUTO.HideS.note;t.on=r.on;S.rules.splice(autoInsertIndex('HideS'),0,t);}
   for(const b of mv)if(!t.base.includes(b))t.base.push(b);r.base=r.base.filter(b=>!mv.includes(b));if(!r.base.length)S.rules.splice(S.rules.indexOf(r),1);return mv.length;}
-function restoreAuto(){for(const r of S.rules){if(r.auto)continue;for(const [k,A] of Object.entries(AUTO))if((r.note||'').trim()===A.note&&r.action===A.action){r.auto=k;break;}}}
+function restoreAuto(){for(const r of S.rules){const n=(r.note||'').trim();
+  if(!r.auto){if(OLD_NOTES[n]&&AUTO[OLD_NOTES[n]].action===r.action)r.auto=OLD_NOTES[n];else for(const [k,A] of Object.entries(AUTO))if(n===A.note&&r.action===A.action){r.auto=k;break;}}
+  if(r.auto&&OLD_NOTES[n]===r.auto)r.note=AUTO[r.auto].note;}
+  if(LS.get('dfe-autoorder')!=='1'){placeAutoRules();LS.set('dfe-autoorder','1');}}
 function ruleKey(r){return JSON.stringify([r.auto||'',r.action,r.on,r.cls.split('\n').map(x=>x.trim()).filter(Boolean).sort(),r.clsExact,r.baseExact,r.cond.map(c=>c.trim().replace(/\s+/g,' ')).sort(),r.style,(r.extraStyle||[]).slice().sort(),!r.base.length]);}
 function mergeGroups(){const g=new Map();S.rules.forEach((r,i)=>{const k=ruleKey(r);if(!g.has(k))g.set(k,[]);g.get(k).push(i);});return [...g.values()].filter(x=>x.length>1);}
 function mergeSameRules(){const groups=mergeGroups();if(!groups.length)return 0;const drop=new Set();let n=0;
@@ -1070,10 +1208,10 @@ function addToAuto(base,kind){
   const A=AUTO[kind];commit(A.label,ko(base));
   for(const r2 of S.rules)if(r2.auto&&r2.auto!==kind)r2.base=r2.base.filter(v=>v!==base);
   let r=S.rules.find(r=>r.auto===kind);
-  if(!r){r=makeRule(A.action);r.auto=kind;r.note=A.note;if(A.cond)r.cond=A.cond.slice();S.rules.unshift(r);}
+  if(!r){r=makeRule(A.action);r.auto=kind;r.note=A.note;if(A.cond)r.cond=A.cond.slice();S.rules.splice(autoInsertIndex(kind),0,r);}
   if(!r.base.includes(base))r.base.push(base);r.on=true;
   changed();if(tab==='rules')renderRules();refreshTiers();
-  toast(`${ko(base)}: 내 규칙 "${r.note}"에 넣었어요.`+(kind==='Hide1'?' 2개 이상 쌓이면 기본 필터대로 보여요.':''));
+  toast(`${ko(base)}: 내 규칙 "${r.note}"에 넣었어요.`+(kind==='Hide1'?' 2개 이상 쌓이면 기본 필터대로 보여요.':''));tourEvent('auto',base);
 }
 function removeFromAuto(base){commit('내 규칙에서 빼기',ko(base));for(const r of S.rules)if(r.auto)r.base=r.base.filter(v=>v!==base);changed();if(tab==='rules')renderRules();refreshTiers();toast(`${ko(base)}: 내 규칙에서 뺐어요.`);}
 function removeFromMy(base){commit('내 규칙에서 빼기',ko(base));for(const r of S.rules)r.base=r.base.filter(v=>v!==base);changed();if(tab==='rules')renderRules();showItemPanel(base);toast('내 규칙에서 뺐어요.');}
@@ -1096,9 +1234,10 @@ function showItemPanel(en,scroll){
     <div class="f"><label for="ipStack">스택 수</label><input id="ipStack" type="number" min="1" value="${stack}"></div></div>
    <div style="margin:14px 0 6px"><div class="tdesc" style="margin-bottom:8px">게임에서 이렇게 보여요 (지역 레벨 83 기준)</div>${finH}</div>
    ${locs.length?[...new Set(locs.map(x=>x.type||''))].map(t=>{const tiers=P.segs.filter(x=>x.kind==='block'&&!x.custom&&(x.type||'')===t);
-     return `<div class="psec"><div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="stitle" style="font-size:17px">${esc(CATS.find(c=>c[0]===catOf(t))[1])} › ${esc(typeKo(t))}</div><button class="sm" data-goto="${esc(locs.find(x=>(x.type||'')===t).key)}">기본 필터에서 열기</button></div><p class="hint" style="margin:0 0 8px">빛나는 칩이 찾은 아이템이에요. 다른 티어로 끌어다 놓거나 눌러서 옮길 수 있어요.</p>${tiers.map(x=>tierCard(x,en)).join('')}</div>`;}).join(''):'<p class="hint">NeverSink 티어 목록에 직접 들어 있지 않은 아이템이에요. 조건 규칙에 걸려요.</p>'}
-   <div class="row" style="margin-top:14px">${stackable(en)?'<button data-ip="Hide1">1개짜리만 숨기기</button>':''}<button data-ip="Hide">항상 숨기기</button><button data-ip="Show">항상 강조하기</button>${mine.length?`<button data-ip="rm">내 규칙에서 빼기 (${mine.length})</button>`:''}</div>
+     return `<div class="psec"><div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="stitle" style="font-size:17px">${esc(CATS.find(c=>c[0]===catOf(t))[1])} › ${esc(typeKo(t))}</div><button class="sm" data-goto="${esc(locs.find(x=>(x.type||'')===t).key)}">기본 필터에서 열기</button></div><p class="hint" style="margin:0 0 8px">빛나는 칩이 찾은 아이템이에요. <b>칩을 누르면</b> 숨기기(1개만 / 개수 상관없이), 강조하기, 다른 티어로 옮기기를 고를 수 있어요. 끌어다 놓아도 옮겨져요.</p>${tiers.map(x=>tierCard(x,en)).join('')}</div>`;}).join(''):'<p class="hint">NeverSink 티어 목록에 직접 들어 있지 않은 아이템이에요. 조건 규칙에 걸려요.</p>'}
+   <div class="row" style="margin-top:14px">${locs.length?'':(stackable(en)?'<button data-ip="Hide1">1개만 숨기기</button><button data-ip="Hide">개수 상관없이 숨기기</button>':'<button data-ip="Hide">항상 숨기기</button>')+'<button data-ip="Show">항상 강조하기</button>'}${mine.length?`<button data-ip="rm">내 규칙에서 빼기 (${mine.length})</button>`:''}</div>
   </div>`;
+  setTimeout(()=>tourEvent('panel',en),0);
   if(scroll){try{const ft=$('#itemPanel .tier.has-found')||$('#itemPanel');ft.scrollIntoView({block:ft===$('#itemPanel')?'start':'center',behavior:'smooth'});}catch(err){}}
 }
 $('#itemPanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1168,12 +1307,12 @@ $('#koBulkBtn').onclick=()=>{const lines=$('#koBulk').value.split('\n');let n=0,
 function showTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);
   if(t==='rules')renderRules();if(t==='sound')renderSounds();if(t==='view')renderView();if(t==='backup')updateOutStat();if(t==='ko')renderKo();}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t);});
-function undoTo(i){if(i<0||i>=hist.length)return;const h=hist[i];const n=hist.length-i;S=JSON.parse(h.s);hist.splice(i);commit.basePending=null;commit.pending=false;S.koExtra=S.koExtra||{};S.mv=S.mv||{};applyKo();if(P)indexBase();updateKoCnt();if(panelItem)showItemPanel(panelItem);$('#undoBtn').disabled=!hist.length;save();renderGround();showTab(tab);renderLog();toast(n>1?`${n}개 작업을 되돌렸어요.`:`되돌렸어요: ${h.l}${h.d?' ('+h.d+')':''}`);}
+function undoTo(i){if(i<0||i>=hist.length)return;const h=hist[i];const n=hist.length-i;S=JSON.parse(h.s);hist.splice(i);commit.basePending=null;commit.pending=false;S.koExtra=S.koExtra||{};S.mv=S.mv||{};applyKo();if(P)indexBase();updateKoCnt();if(panelItem)showItemPanel(panelItem);$('#undoBtn').disabled=!hist.length;save();renderGround();showTab(tab);renderLog();toast(n>1?`${n}개 작업을 되돌렸어요.`:`되돌렸어요: ${h.l}${h.d?' ('+h.d+')':''}`);tourEvent('undo');}
 $('#undoBtn').onclick=()=>undoTo(hist.length-1);
 // ---------- activity log (left) ----------
 let logOpen=(()=>{const v=LS.get('dfe-log');return v==null?innerWidth>=1100:v==='1';})();
 function ago(t){const d=Math.round((Date.now()-t)/1000);return d<10?'방금':d<60?d+'초 전':d<3600?Math.floor(d/60)+'분 전':Math.floor(d/3600)+'시간 전';}
-function renderLog(){const el=$('#log');if(!el)return;if(!hist.length){el.hidden=true;return;}el.hidden=false;el.classList.toggle('open',logOpen);
+function renderLog(){const el=$('#log');if(!el||tourLogDemo)return;if(!hist.length){el.hidden=true;return;}el.hidden=false;el.classList.toggle('open',logOpen);
   const L=hist.map((h,i)=>({...h,i})).reverse().slice(0,8);
   el.innerHTML=`<button class="loghead" id="logTog" aria-expanded="${logOpen}"><span>방금 한 작업</span><span class="logn">${hist.length}</span><span class="arrow" aria-hidden="true">▸</span></button>`+(logOpen?`<ol class="logl">${L.map((h,j)=>`<li><div class="logt"><div class="logh"><span class="logl1">${esc(h.l)}</span><span class="loga">${ago(h.t)}</span></div>${h.d?`<span class="logd" title="${esc(h.d)}">${esc(h.d)}</span>`:''}</div><button class="sm" data-undo="${h.i}" title="${j?`이 작업과 그 뒤 작업 ${j}개를 함께 되돌려요`:'이 작업을 되돌려요'}">${j?'여기까지':'되돌리기'}</button></li>`).join('')}</ol>${hist.length>8?`<p class="loga" style="margin:6px 12px 8px">이전 작업 ${hist.length-8}개 더 있음</p>`:''}`:'');}
 document.addEventListener('click',e=>{if(e.target.closest('#logTog')){logOpen=!logOpen;LS.set('dfe-log',logOpen?'1':'0');renderLog();return;}const u=e.target.closest('[data-undo]');if(u)undoTo(+u.dataset.undo);});
@@ -1182,32 +1321,74 @@ setInterval(()=>{if(logOpen&&hist.length)document.querySelectorAll('#log .logl .
 
 // ---------- load ----------
 const ONLINE_META=/^#(Online Item Filter|name:|version:|realm:|errors:|hash:|filterVersion:|filterType:|lastUpdate:|monthTimeStamp:)/;
-let isOnline=false,onlineName='';
+let isOnline=false,onlineName='',isSample=false;
+const sampleKey=t=>'v2:'+t.length+':'+t.slice(-64).replace(/\s+/g,' ');
 function looksLikeFilter(t){return (t.match(/^\s*(Show|Hide|Minimal)\b/gm)||[]).length>=3;}
+const LIBK='dfe-lib';
+function libGet(){try{return JSON.parse(LS.get(LIBK)||'[]');}catch(e){return [];}}
+function libPut(L){if(!LS.set(LIBK,JSON.stringify(L)))toast('브라우저 저장 공간이 부족해서 보관하지 못했어요.');}
+function workCount(x){x=x||S;return x.rules.length+Object.keys(x.ov||{}).length+Object.keys(x.mv||{}).length+Object.keys((x.sound&&x.sound.map)||{}).length+((x.sound&&x.sound.vol)?1:0);}
+function snapWork(){return {rules:JSON.parse(JSON.stringify(S.rules)),ov:JSON.parse(JSON.stringify(S.ov)),mv:{...S.mv},sound:JSON.parse(JSON.stringify(S.sound))};}
+function workSummary(x){const a=[];if(x.rules.length)a.push(`규칙 ${x.rules.length}개`);const o=Object.keys(x.ov||{}).length;if(o)a.push(`모양 바꾼 티어 ${o}개`);const m=Object.keys(x.mv||{}).length;if(m)a.push(`옮긴 아이템 ${m}개`);const sd=Object.keys((x.sound&&x.sound.map)||{}).length+((x.sound&&x.sound.vol)?1:0);if(sd)a.push(`소리 설정 ${sd}개`);return a.join(' · ')||'비어 있음';}
+function libAdd(name,work,auto){const L=libGet().filter(x=>!(auto&&x.auto&&x.name===name));L.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,t:Date.now(),auto:!!auto,...work});libPut(L.slice(0,40));}
+// called before another filter replaces the current one
+function stashWork(){if(!P||workCount()===0)return false;const nm=(isSample?'예시 필터':(isOnline&&onlineName)||fileName||'필터')+' 작업';libAdd(nm,snapWork(),true);return nm;}
+function freshWork(){S={rules:[],ov:{},mv:{},sound:{map:{},vol:null,mute:S.sound?!!S.sound.mute:false},koExtra:S.koExtra||{}};}
 function loadText(text,name,fromStorage){
-  if(!looksLikeFilter(text)){toast('아이템 필터 파일이 아닌 것 같아요. .filter 파일이나 OnlineFilters 폴더의 파일을 골라 주세요.');return;}
-  let np;try{np=parseFilter(text);}catch(err){toast('필터를 읽지 못했어요: '+err.message);return;}
+  if(!looksLikeFilter(text)){loadFailed(name||'파일','아이템 필터 내용(Show/Hide 규칙)을 찾지 못했어요.');return;}
+  let np;try{np=parseFilter(text);}catch(err){loadFailed(name||'파일','필터를 해석하지 못했어요: '+err.message);return;}
+  $('#loadErr').hidden=true;
+  let stashed=false;if(!fromStorage){stashed=stashWork();freshWork();}
   P=np;
+  if(!fromStorage){isSample=!!loadText.sample;if(isSample)LS.set('dfe-sample',sampleKey(text));else LS.del('dfe-sample');}
+  else{isSample=LS.get('dfe-sample')===sampleKey(text);if(!isSample)LS.del('dfe-sample');}
+  loadText.sample=false;$('#sampleBar').hidden=!isSample;
   isOnline=/^\uFEFF?#Online Item Filter/.test(text);onlineName=isOnline?((text.match(/^#name:(.*)$/m)||[])[1]||'').trim():'';
   fileName=name||'MyFilter.filter';
   const custom=P.segs.filter(s=>s.kind==='block'&&s.custom);
   if(!fromStorage){
-    if(custom.length){const prev=S.rules.length;S.rules=custom.map(blockToRule);const n=normalizeRules();restoreAuto();const mg=mergeSameRules();toast(`맨 위 커스텀 블록 ${custom.length}개를 내 규칙으로 가져왔어요.`+(mg?` 조건이 같은 규칙 ${mg}개는 하나로 합쳤어요.`:'')+(n?` 한글로 적힌 이름 ${n}개는 영어로 바꿔 넣었어요.`:'')+(prev?` (원래 있던 내 규칙 ${prev}개는 이 파일의 규칙으로 바뀌었어요)`:''));}
-    else if(S.rules.length)toast((isOnline?'온라인 필터를 열었어요.':'NeverSink 원본을 열었어요.')+' 저장된 내 규칙을 그대로 적용해요.');
+    const stTxt=stashed?` 이전 작업은 보관함에 "${stashed}"(으)로 넣어 뒀어요.`:'';
+    if(custom.length){S.rules=custom.map(blockToRule);const n=normalizeRules();restoreAuto();const mg=mergeSameRules();toast(`이 파일 맨 위 커스텀 블록 ${custom.length}개를 내 규칙으로 가져왔어요.`+(mg?` 조건이 같은 규칙 ${mg}개는 하나로 합쳤어요.`:'')+(n?` 한글로 적힌 이름 ${n}개는 영어로 바꿔 넣었어요.`:'')+stTxt);}
+    else if(stashed)toast((isSample?'예시 필터를 열었어요.':'필터를 열었어요.')+stTxt+' 내 규칙 → 보관함에서 다시 적용할 수 있어요.');
+    else if(libGet().length&&!isSample)toast('필터를 열었어요. 보관해 둔 규칙은 내 규칙 → 보관함에서 적용할 수 있어요.');
+    else if(isSample)toast('예시 필터를 열었어요. 마음껏 바꿔 보세요. 실제로 쓰는 필터는 위쪽 "내 필터 열기"로 열면 돼요.');
     else if(isOnline)toast(`온라인 필터 "${onlineName}"를 열었어요. 저장하면 일반 필터 파일로 저장돼요.`);
     // drop overrides whose rule no longer exists
     const keys=new Set(P.segs.filter(s=>s.kind==='block').map(s=>s.key));for(const k of Object.keys(S.ov))if(!keys.has(k))delete S.ov[k];S.mv=S.mv||{};for(const [b2,k] of Object.entries(S.mv))if(!keys.has(k))delete S.mv[b2];
     if(!LS.set('dfe-base',text)||!LS.set('dfe-name',fileName))toast('브라우저 저장 공간이 부족해서 다음에 다시 열어야 해요.');
   }
   const ver=(text.match(/# VERSION:\s*(\S+)/)||[])[1],typ=(text.match(/# TYPE:\s*(.+)/)||[])[1];
-  $('#meta').textContent=`${isOnline?'온라인 필터 "'+(onlineName||fileName)+'"':fileName} · ${ver?'NeverSink '+ver:'버전 정보 없음'}${typ?' · '+typ.trim():''} · 규칙 ${P.segs.filter(s=>s.kind==='block').length}개`;
+  $('#meta').textContent=isSample?`예시 필터 · NeverSink ${(text.match(/# VERSION:\s*(\S+)/)||[])[1]||''} · 3-STRICT · 규칙 ${P.segs.filter(s=>s.kind==='block').length}개`:`${isOnline?'온라인 필터 "'+(onlineName||fileName)+'"':fileName} · ${ver?'NeverSink '+ver:'버전 정보 없음'}${typ?' · '+typ.trim():''} · 규칙 ${P.segs.filter(s=>s.kind==='block').length}개`;
   {const bn=(isOnline&&onlineName?onlineName.replace(/[\\/:*?"<>|]/g,'_'):fileName).replace(/\.(filter|txt)$/i,'');$('#outName').value=/-custom$/i.test(bn)?bn:bn+'-custom';}updateZipName();if(typeof renderDesk==='function')renderDesk();
   $('#emptyBox').hidden=true;$('#app').hidden=false;$('#exportBtn').disabled=false;$('#resetBtn').hidden=false;
-  indexBase();indexClassBases();computeOrig();{const sp=splitAutoHide();if(sp&&!fromStorage)setTimeout(()=>toast(`숨긴 아이템 중 쌓이는 아이템 ${sp}개를 "검색에서 숨긴 쌓이는 아이템" 규칙으로 나눴어요.`),1200);}$('#gsWrap').hidden=false;save();renderGround();showTab(tab);updateKoCnt();
+  if(!fromStorage)maybeTour();indexBase();indexClassBases();computeOrig();{const sp=splitAutoHide();if(sp&&!fromStorage)setTimeout(()=>toast(`숨긴 아이템 중 쌓이는 아이템 ${sp}개를 "검색으로 전부 숨기는 Stackable 아이템" 규칙으로 나눴어요.`),1200);}$('#gsWrap').hidden=false;save();renderGround();showTab(tab);updateKoCnt();
 }
 function normalizeRules(){let n=0;for(const r of S.rules){const nb=r.base.map(toEn);n+=nb.filter((v,i)=>v!==r.base[i]).length;r.base=nb;}return n;}
-function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{clearHist();loadText(String(rd.result).replace(/^﻿/,''),f.name,false);};rd.readAsText(f,'utf-8');}
+// decode any common text encoding: UTF-8 (with/without BOM), UTF-16 LE/BE, and Korean ANSI (CP949)
+function decodeFilter(buf){const b=new Uint8Array(buf);const td=(enc,u8)=>{try{return new TextDecoder(enc).decode(u8);}catch(e){return null;}};
+  if(b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF)return {text:td('utf-8',b.subarray(3)),enc:'UTF-8 (BOM)'};
+  if(b[0]===0xFF&&b[1]===0xFE)return {text:td('utf-16le',b.subarray(2)),enc:'UTF-16'};
+  if(b[0]===0xFE&&b[1]===0xFF)return {text:td('utf-16be',b.subarray(2)),enc:'UTF-16 BE'};
+  let z0=0,z1=0;const n=Math.min(b.length,4000);for(let i=0;i<n;i++)if(b[i]===0)(i%2?z1++:z0++);
+  if(z1>n/8)return {text:td('utf-16le',b),enc:'UTF-16'};if(z0>n/8)return {text:td('utf-16be',b),enc:'UTF-16 BE'};
+  let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b);return {text:t,enc:'UTF-8'};}catch(e){}
+  const k=td('euc-kr',b);if(k)return {text:k,enc:'CP949 (한글 ANSI)'};return {text:td('utf-8',b),enc:'UTF-8'};}
+function loadFailed(name,why){const box=$('#loadErr');box.innerHTML=`<b>"${esc(name)}"을(를) 열지 못했어요.</b> ${esc(why)}${P?` <span class="hint">지금 화면은 그 전에 열려 있던 ${isSample?'예시 필터':'필터'} 그대로예요.</span>`:''}<button class="sm" id="loadErrX" aria-label="닫기">닫기</button>`;box.hidden=false;box.scrollIntoView&&box.scrollIntoView({block:'nearest'});}
+function readFile(f){if(!f)return;const rd=new FileReader();rd.onerror=()=>loadFailed(f.name,'파일을 읽는 중에 문제가 생겼어요. 다시 시도해 주세요.');
+  rd.onload=()=>{const {text,enc}=decodeFilter(rd.result);if(text==null){loadFailed(f.name,'글자 인코딩을 알 수 없어요.');return;}
+    loadText.lastName=f.name;loadText.lastEnc=enc;if(!looksLikeFilter(text)){loadFailed(f.name,'아이템 필터 내용(Show/Hide 규칙)을 찾지 못했어요. .filter 파일이나 OnlineFilters 폴더의 파일인지 확인해 주세요.');return;}
+    clearHist();$('#loadErr').hidden=true;loadText(text,f.name,false);if(enc!=='UTF-8'&&enc!=='UTF-8 (BOM)')setTimeout(()=>toast(`${f.name}은(는) ${enc} 형식이라 변환해서 열었어요. 저장할 때는 UTF-8로 저장돼요.`),1500);};
+  rd.readAsArrayBuffer(f);}
+document.addEventListener('click',e=>{if(e.target.id==='loadErrX')$('#loadErr').hidden=true;});
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
+const OMENU=document.createElement('div');OMENU.className='menu';OMENU.hidden=true;OMENU.setAttribute('role','menu');document.body.appendChild(OMENU);
+function openOpenMenu(btn){if(!OMENU.hidden){OMENU.hidden=true;return;}
+  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label><label class="btn" role="menuitem" for="fileInOnline"><span>온라인 필터</span><small class="hint">…/OnlineFilters 폴더</small></label>`;
+  const rc=btn.getBoundingClientRect();OMENU.hidden=false;OMENU.style.top=(rc.bottom+scrollY+4)+'px';OMENU.style.left=Math.max(8,Math.min(rc.left+scrollX,scrollX+innerWidth-OMENU.offsetWidth-8))+'px';}
+$('#openBtn').onclick=()=>openOpenMenu($('#openBtn'));$('#openBtn2').onclick=()=>openOpenMenu($('#openBtn2'));
+OMENU.addEventListener('click',e=>{if(e.target.closest('label'))setTimeout(()=>OMENU.hidden=true,0);});
+document.addEventListener('mousedown',e=>{if(!OMENU.hidden&&!OMENU.contains(e.target)&&!/^openBtn2?$/.test(e.target.id))OMENU.hidden=true;});
+$('#fileInOnline').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const eb=$('#emptyBox');document.addEventListener('dragover',e=>{e.preventDefault();eb.classList.add('over');});document.addEventListener('dragleave',()=>eb.classList.remove('over'));
 document.addEventListener('drop',e=>{e.preventDefault();eb.classList.remove('over');const fl=e.dataTransfer&&e.dataTransfer.files;if(!fl||!fl.length)return;const f=fl[0];if(f&&/\.json$/i.test(f.name))readJson(f);else readFile(f);});
 
@@ -1264,10 +1445,73 @@ $('#pickFromGame').onclick=async()=>{try{const L=await listGameFilters();if(!L)r
   box.innerHTML=L.length?`<div class="mh" style="text-align:left">필터를 골라 주세요</div>`+L.map((f,i)=>`<button data-gf="${i}"><span>${esc(f.label)}</span><small class="hint">${f.online?'온라인 필터':'.filter 파일'}</small></button>`).join(''):'<p class="hint">이 폴더에 필터가 없어요. 문서 → My Games → Path of Exile 폴더를 골랐는지 확인해 주세요.</p>';}
   catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요.':'게임 폴더를 찾지 못했어요.');}};
 $('#gameList').addEventListener('click',async e=>{const b=e.target.closest('[data-gf]');if(!b)return;const f=GL[+b.dataset.gf];try{const t=await f.read();clearHist();loadText(String(t).replace(/^\uFEFF/,''),f.online?f.name:f.name,false);}catch(err){toast('그 파일을 읽지 못했어요.');}});
+$('#trySample').onclick=async()=>{const b=$('#trySample');b.disabled=true;b.textContent='여는 중…';
+  try{const r=await fetch('sample.txt');if(!r.ok)throw new Error(r.status);const t=await r.text();clearHist();loadText.sample=true;loadText(t.replace(/^\uFEFF/,''),'NeverSink-3-STRICT.filter',false);}
+  catch(e){toast('예시 필터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');}
+  b.disabled=false;b.textContent='예시 필터로 둘러보기';};
 function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;}
 
+// ---------- first-use tour ----------
+const TOUR=[
+ {title:'환영해요!',text:'<p>이 편집기는 <b>FilterBlade에서 받은 기본 필터는 그대로 두고</b>, 그 위에 내 설정을 얹어서 고치는 도구예요.</p><p>만든 규칙은 <b>보관함</b>에 넣어 두었다가, 다음 시즌 새 필터를 열고 원할 때 적용할 수 있어요. 1분이면 둘러볼 수 있어요.</p>'},
+ {sel:'#gsWrap',side:{title:'아이템을 숨기고 싶다면?',text:'검색해서 숨기는 방법을 직접 따라 해 볼 수 있어요. 끝나면 이 투어로 돌아와요.',btn:'아이템 숨기기 따라하기 →',go:()=>startTour(HIDE_LIVE,0,{back:[TOUR,2],live:true})},title:'아이템 찾기',text:'<p>아이템 이름을 <b>한글로</b> 검색하면, 그 아이템이 어느 티어에 있고 게임에서 어떻게 보이는지 바로 보여줘요.</p><p>검색 결과에서 바로 숨기거나 티어를 옮길 수도 있어요.</p>'},
+ {before:()=>{showTab('view');const t=P.segs.find(x=>x.kind==='block'&&!x.custom&&catOf(x.type)===viewCat);if(t){openSecs.add(t.type||'');saveOpen();renderView();}},sel:'#viewBody .tier',title:'기본 필터 보기',text:'<p>필터의 아이템이 <b>카테고리 → 티어</b>별로 정리돼 있어요. 위에 보이는 라벨이 게임에서 보이는 모습이에요.</p><p><b>아이템 칩을 누르면</b> 다른 티어로 옮기기, <b>1개만 숨기기</b>, 개수 상관없이 숨기기, 항상 강조하기를 고를 수 있어요. 칩을 끌어서 다른 티어에 놓아도 돼요.</p><p>티어 윗부분을 누르면 색·크기·소리를 바꿀 수 있어요.</p>'},
+ {before:()=>showTab('rules'),sel:()=>$('#rules .card')||$('#tabs [data-t="rules"]'),title:'내 규칙',text:'<p>숨기거나 강조한 아이템, 직접 만든 규칙이 여기 모여요. <b>기본 필터보다 먼저 적용</b>되고, 위에 있을수록 먼저예요.</p><p>필터마다 내 규칙은 따로예요. 다른 필터에도 쓰고 싶으면 위쪽 <b>보관함</b>에 넣어 두세요. 잠깐 끄고 싶으면 <b>켜짐</b> 체크만 풀면 돼요.</p>'},
+ {before:tourDemoLog,after:()=>{tourLogDemo=false;renderLog();},sel:'#log',title:'방금 한 작업',text:'<p>무언가를 바꾸면 <b>왼쪽 아래에 이 목록</b>이 생겨요. 무엇을 했는지와 대상이 순서대로 쌓여요.</p><p>맨 위 <b>되돌리기</b>는 방금 한 작업 하나만, 아래쪽 <b>여기까지</b>는 그 시점까지 한 번에 되돌려요. 실수해도 괜찮아요.</p>'},
+ {sel:'#exportBtn',title:'저장해서 게임에 적용',text:'<p>다 고쳤으면 <b>저장 ▾</b>을 누르세요. 원본을 남기려면 "다른 이름으로 저장"이 안전해요.</p><p>저장한 다음 게임에서 <b>옵션 → UI → 아이템 필터</b>에서 고르거나 새로고침하면 끝이에요. 크롬·엣지에서는 게임 폴더를 한 번 연결해 두면 바로 저장돼요.</p>'},
+ {title:'준비 끝!',text:'<p>소리는 <b>사운드</b> 탭, 글자 모양은 맨 위 <b>글꼴</b> 버튼에서 바꿀 수 있어요.</p><p>이 안내는 맨 위 <b>튜토리얼</b> 버튼으로 언제든 다시 볼 수 있어요. 아이템 숨기기 따라하기도 거기 있어요.</p>'}];
+let HIDE_EX='';
+function hideExample(){const E=effBases(P,S);const want=['Scroll of Wisdom','Portal Scroll','Orb of Transmutation','Orb of Augmentation'];for(const w of want)for(const [k,e] of E)if(e.vals.includes(w))return w;for(const s2 of P.segs)if(s2.kind==='block'&&!s2.custom&&catOf(s2.type)==='currency'&&E.has(s2.key)&&E.get(s2.key).vals.length)return E.get(s2.key).vals[0];return '';}
+let tourI=0,tourLogDemo=false,TS=TOUR,tourOpt={},liveStart=null,liveItem='';
+const HIDE_LIVE=[
+ {before:()=>{HIDE_EX=hideExample();panelItem=null;$('#itemPanel').innerHTML='';showTab('view');liveStart={n:hist.length,s:JSON.stringify(S)};liveItem='';},live:true,wait:'panel',sel:'#gsWrap',title:'검색해 보세요',text:()=>`<p>검색창을 누르고 <b>${esc(ko(HIDE_EX))}</b>을(를) 입력한 다음, 목록에서 골라 보세요.</p><p>직접 입력하기 어렵다면 아래 버튼을 누르세요. 대신 입력해 드릴게요. 그다음 목록에 뜬 아이템을 눌러 주세요.</p><div class="row" style="margin-top:6px"><button class="sm" id="liveType">${esc(ko(HIDE_EX))} 대신 입력하기</button></div><p class="hint">다른 아이템을 골라도 괜찮아요. 고르면 자동으로 다음으로 넘어가요.</p>`},
+ {before:()=>{closeMenu();},live:true,wait:'menu',sel:'#itemPanel .ichip.found',title:'찾은 아이템을 눌러 보세요',text:()=>`<p><b>${esc(ko(liveItem||HIDE_EX))}</b>을(를) 찾았어요. 아래 티어 목록에서 <b>금색으로 빛나는 칩</b>이 그 아이템이에요.</p><p>그 칩을 <b>한 번 눌러 보세요.</b></p>`},
+ {before:()=>{},live:true,wait:'auto',place:'side',sel:()=>MENU.hidden?$('#itemPanel .ichip.found'):MENU,title:'숨기는 방법을 골라 보세요',text:()=>`<p>메뉴가 열렸어요. 맨 위 "내 규칙으로"에서 골라 보세요.</p><p><b>1개만 숨기기</b>: 1개만 떨어지면 숨기고, 2개 이상 쌓여 있으면 보여줘요.</p><p><b>개수 상관없이 숨기기</b>: 몇 개든 숨겨요.</p><p>메뉴가 닫혔으면 빛나는 칩을 다시 누르면 돼요.</p>`},
+ {before:()=>{showTab('rules');},live:true,sel:()=>{const c=[...document.querySelectorAll('#rules .card.rule')].find(x=>liveItem&&x.querySelector('.rname')&&/숨/.test(x.textContent));return c||$('#tabs [data-t="rules"]');},title:'내 규칙에 들어갔어요',text:()=>`<p><b>${esc(ko(liveItem))}</b>이(가) 내 규칙에 추가됐어요. 이 규칙은 기본 필터보다 먼저 적용돼요.</p><p>기본 필터 화면에서도 이 아이템 칩에 <b>"숨김"</b> 표시가 붙어요.</p>`},
+ {before:()=>{renderLog();},live:true,wait:'undo',sel:'#log',title:'되돌려 보세요',text:'<p>왼쪽 아래 <b>방금 한 작업</b>에 방금 숨긴 기록이 생겼어요.</p><p><b>되돌리기</b>를 눌러 보세요. 숨긴 게 바로 취소돼요.</p>'},
+ {before:()=>{},live:true,title:'잘했어요!',text:()=>{const changed=liveStart&&JSON.stringify(S)!==liveStart.s;return `<p>이게 아이템을 숨기는 방법의 전부예요. 실제 아이템도 같은 방법으로 숨기면 돼요.</p>${changed?`<p>연습하면서 바꾼 내용이 아직 남아 있어요.</p><div class="row" style="margin-top:6px"><button class="sm" id="liveRevert">연습한 것 되돌리기</button><button class="sm" id="liveKeep">그대로 두기</button></div>`:'<p>연습한 내용은 모두 되돌려져 있어요.</p>'}`;}}];
+function tourEvent(type,arg){if($('#tour').hidden)return;const st=TS[tourI];if(!st)return;if(type==='panel'&&TS===HIDE_LIVE)liveItem=arg||liveItem;if(type==='auto'&&TS===HIDE_LIVE)liveItem=arg||liveItem;
+  if(st.wait===type)setTimeout(()=>showTourStep(tourI+1),type==='panel'?350:250);else requestAnimationFrame(placeTour);}
+function liveRevert(){if(!liveStart)return;if(hist.length>liveStart.n)undoTo(liveStart.n);else{S=JSON.parse(liveStart.s);save();renderGround();}refreshTiers();if(tab==='rules')renderRules();toast('연습한 내용을 되돌렸어요.');}
+function tourDemoLog(){const el=$('#log');tourLogDemo=true;el.hidden=false;el.classList.add('open');
+  const demo=hist.length?hist.map((h,i)=>({...h,i})).reverse().slice(0,4):[{l:'티어 옮기기',d:'신성한 오브 → 일반 화폐 3티어',t:Date.now()},{l:'1개만 숨기기',d:'상급 섬뜩한 영액',t:Date.now()-60000},{l:'티어 숨기기',d:'일반 화폐 9티어',t:Date.now()-180000}];
+  el.innerHTML=`<div class="loghead"><span>방금 한 작업</span><span class="logn">${hist.length||'예시'}</span></div><ol class="logl">${demo.map((h,j)=>`<li><div class="logt"><div class="logh"><span class="logl1">${esc(h.l)}</span><span class="loga">${ago(h.t)}</span></div>${h.d?`<span class="logd">${esc(h.d)}</span>`:''}</div><button class="sm" tabindex="-1">${j?'여기까지':'되돌리기'}</button></li>`).join('')}</ol>`;}
+function tourTarget(st){if(!st.sel)return null;const el=typeof st.sel==='function'?st.sel():$(st.sel);return el&&el.offsetParent!==null?el:el;}
+function placeTour(){const st=TS[tourI];const el=tourTarget(st);const hole=$('#tHole'),bub=$('#tBub');const vw=innerWidth,vh=innerHeight;
+  if(!el){hole.style.display='none';bub.style.left=Math.max(12,(vw-bub.offsetWidth)/2)+'px';bub.style.top=Math.max(12,(vh-bub.offsetHeight)/2)+'px';$('#tour').classList.add('dim');placeSide();return;}
+  $('#tour').classList.remove('dim');const r=el.getBoundingClientRect();const pad=6;const h=st.place==='side'?r.height:Math.min(r.height,vh*0.5);
+  hole.style.display='block';Object.assign(hole.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(h+pad*2)+'px'});
+  const bw=bub.offsetWidth,bh=bub.offsetHeight;
+  if(st.place==='side'){const sideTop=Math.min(Math.max(12,r.top),vh-bh-12);
+    if(r.right+pad+12+bw<=vw-12){bub.style.left=(r.right+pad+12)+'px';bub.style.top=sideTop+'px';placeSide();return;}
+    if(r.left-pad-12-bw>=12){bub.style.left=(r.left-pad-12-bw)+'px';bub.style.top=sideTop+'px';placeSide();return;}}
+  let top=r.top+h+pad+12;if(top+bh>vh-12)top=Math.max(12,r.top-pad-12-bh);if(top<12)top=Math.min(vh-bh-12,r.top+h+pad+12);
+  let left=Math.min(Math.max(12,r.left),vw-bw-12);bub.style.left=left+'px';bub.style.top=Math.max(12,top)+'px';placeSide();}
+function placeSide(){const sd=$('#tSide');if(sd.hidden)return;const bub=$('#tBub').getBoundingClientRect();const sw=sd.offsetWidth,sh=sd.offsetHeight,vw=innerWidth,vh=innerHeight;
+  if(bub.right+12+sw<=vw-12){sd.style.left=(bub.right+12)+'px';sd.style.top=Math.min(Math.max(12,bub.top),vh-sh-12)+'px';}
+  else{sd.style.left=Math.min(Math.max(12,bub.left),vw-sw-12)+'px';let t=bub.bottom+10;if(t+sh>vh-12)t=Math.max(12,bub.top-sh-10);sd.style.top=t+'px';}}
+function showTourStep(i,fresh){const prev=TS[tourI];if(!fresh&&prev&&prev.after&&i!==tourI){try{prev.after();}catch(e){}}tourI=i;const st=TS[i];try{st.before&&st.before();}catch(e){}
+  const last=i===TS.length-1;const isHide=TS===HIDE_LIVE;
+  $('#tStep').textContent=`${TS===HIDE_LIVE?'아이템 숨기기 · ':''}${i+1} / ${TS.length}`;$('#tTitle').textContent=st.title;$('#tText').innerHTML=typeof st.text==='function'?st.text():st.text;
+  $('#tour').classList.toggle('live',!!st.live);
+  $('#tPrev').hidden=i===0||!!st.live;$('#tNext').hidden=isHide&&!!st.wait;$('#tNext').textContent=st.wait?'건너뛰고 다음':last?(tourOpt.back?'기본 투어로 돌아가기':'끝내기'):(i===0&&!isHide?'시작':'다음');$('#tSkip').hidden=isHide||(last&&!tourOpt.back);$('#tSkip').textContent=tourOpt.back?'튜토리얼 끝내기':'건너뛰기';
+  const sd=$('#tSide');if(st.side){sd.hidden=false;$('#tSideT').textContent=st.side.title;$('#tSideX').textContent=st.side.text;$('#tSideB').textContent=st.side.btn;$('#tSideB').onclick=st.side.go;$('#tSideB2').hidden=!st.side.btn2;$('#tSideB2').textContent=st.side.btn2||'';$('#tSideB2').onclick=st.side.go2||null;}else sd.hidden=true;
+  const el=tourTarget(st);if(el){try{el.scrollIntoView({block:'center',behavior:'instant'});}catch(e){try{el.scrollIntoView();}catch(x){}}}
+  requestAnimationFrame(()=>{placeTour();$('#tNext').focus();});}
+function startTour(steps,start,opt){if(!P){toast('필터를 열면 튜토리얼을 볼 수 있어요. "예시 필터로 둘러보기"를 눌러 보세요.');return;}const cur=TS[tourI];if(!$('#tour').hidden&&cur&&cur.after){try{cur.after();}catch(e){}}closeDD();closeMenu();TS=steps||TOUR;tourOpt=opt||{};tourI=start||0;$('#tour').hidden=false;document.body.classList.add('touring');showTourStep(tourI,true);}
+function endTour(){if(TS===HIDE_LIVE&&liveStart&&JSON.stringify(S)!==liveStart.s)toast('연습한 내용이 남아 있어요. 왼쪽 아래 "방금 한 작업"에서 되돌릴 수 있어요.');liveStart=null;const cur=TS[tourI];if(cur&&cur.after){try{cur.after();}catch(e){}}$('#tSide').hidden=true;if(TS===HIDE_LIVE){panelItem=null;$('#itemPanel').innerHTML='';}$('#tour').hidden=true;document.body.classList.remove('touring');LS.set('dfe-tour','done');showTab('rules');}
+$('#tNext').onclick=()=>{if(tourI>=TS.length-1){if(TS===HIDE_LIVE)liveStart=null;if(tourOpt.back){const [st,i]=tourOpt.back;panelItem=null;$('#itemPanel').innerHTML='';startTour(st,i);}else endTour();}else showTourStep(tourI+1);};
+$('#tText').addEventListener('click',e=>{if(e.target.id==='liveType'){const g=$('#gs');g.value=ko(HIDE_EX);g.focus();g.dispatchEvent(new Event('input',{bubbles:true}));requestAnimationFrame(placeTour);return;}if(e.target.id==='liveRevert'){liveRevert();showTourStep(tourI);}else if(e.target.id==='liveKeep'){liveStart=null;showTourStep(tourI);toast('연습한 내용을 그대로 두었어요.');}});
+$('#tPrev').onclick=()=>{if(tourI>0)showTourStep(tourI-1);};
+$('#tSkip').onclick=()=>{endTour();toast('언제든 맨 위 "튜토리얼" 버튼으로 다시 볼 수 있어요.');};
+$('#helpBtn').onclick=()=>startTour(TOUR,0);
+document.addEventListener('keydown',e=>{if($('#tour').hidden)return;if(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))return;if(e.key==='Escape'){e.preventDefault();if(TS===HIDE_LIVE)return;$('#tSkip').hidden?endTour():$('#tSkip').click();}else if(e.key==='ArrowRight'){e.preventDefault();if(!$('#tNext').hidden)$('#tNext').click();}else if(e.key==='ArrowLeft'){e.preventDefault();$('#tPrev').click();}},true);
+addEventListener('resize',()=>{if(!$('#tour').hidden)placeTour();});
+addEventListener('scroll',()=>{if(!$('#tour').hidden)placeTour();},{passive:true});
+function maybeTour(){if(LS.get('dfe-tour')!=='done')setTimeout(()=>{if(P&&$('#tour').hidden)startTour(TOUR,0);},700);}
+
 // ---------- reset ----------
-function closeFilter(){P=null;isOnline=false;$('#gameList').hidden=true;panelItem=null;$('#itemPanel').innerHTML='';LS.del('dfe-base');LS.del('dfe-name');
+function closeFilter(){const sw=stashWork();if(sw)setTimeout(()=>toast(`작업을 보관함에 "${sw}"(으)로 넣어 뒀어요.`),50);freshWork();save();P=null;$('#loadErr').hidden=true;isOnline=false;isSample=false;LS.del('dfe-sample');$('#sampleBar').hidden=true;$('#gameList').hidden=true;panelItem=null;$('#itemPanel').innerHTML='';LS.del('dfe-base');LS.del('dfe-name');
   $('#app').hidden=true;$('#emptyBox').hidden=false;$('#gsWrap').hidden=true;$('#exportBtn').disabled=true;$('#resetBtn').hidden=true;
   $('#meta').textContent='NeverSink 필터를 열면 시작해요';closeDD();closeMenu();renderGround();}
 function openReset(){$('#rsSnd').checked=false;$('#resetDlg').hidden=false;$('#resetDlg').querySelector('.dopt').focus();}
@@ -1404,7 +1648,7 @@ const FH={};// fname -> FileSystemFileHandle picked this session
 const cleanName=n=>(n||'').trim().replace(/\.(filter|txt)$/i,'').replace(/[\\/:*?"<>|]/g,'_');
 function openSaveMenu(){
   const where=hasFs()?'게임 폴더에 바로 저장':DIRH?`${esc(DIRH.name)} 폴더에 바로 저장`:IN_CLAUDE?'파일로 내려받기 (zip)':(canPickDir()?'저장 (처음 한 번 폴더를 고르면 다음부턴 바로 저장)':'.filter 파일로 내려받기');
-  SAVEM.innerHTML=`<div class="mh">${where}</div><button role="menuitem" data-sv="as"><span>다른 이름으로 저장</span><small class="hint">${esc(base())}.filter</small></button>${isOnline?`<button role="menuitem" disabled title="온라인 필터는 게임이 서버에서 다시 받아서 덮어써요"><span>기존 파일 덮어쓰기</span><small class="hint">온라인 필터는 안 돼요</small></button>`:`<button role="menuitem" data-sv="over"><span>기존 파일 덮어쓰기</span><small class="hint">${esc(fileName)}</small></button>`}<div class="mh" style="border-top:1px solid var(--edge2);margin-top:4px"><a href="#" data-sv="more" style="color:var(--gold)">.txt 저장, 복사, 설정 백업…</a></div>`;
+  SAVEM.innerHTML=`<div class="mh">${where}</div><button role="menuitem" data-sv="as"><span>다른 이름으로 저장</span><small class="hint">${esc(base())}.filter</small></button>${isSample?`<button role="menuitem" disabled><span>기존 파일 덮어쓰기</span><small class="hint">예시 필터는 원래 파일이 없어요</small></button>`:isOnline?`<button role="menuitem" disabled title="온라인 필터는 게임이 서버에서 다시 받아서 덮어써요"><span>기존 파일 덮어쓰기</span><small class="hint">온라인 필터는 안 돼요</small></button>`:`<button role="menuitem" data-sv="over"><span>기존 파일 덮어쓰기</span><small class="hint">${esc(fileName)}</small></button>`}<div class="mh" style="border-top:1px solid var(--edge2);margin-top:4px"><a href="#" data-sv="more" style="color:var(--gold)">.txt 저장, 복사, 설정 백업…</a></div>`;
   const rc=$('#exportBtn').getBoundingClientRect();SAVEM.hidden=false;SAVEM.style.top=(rc.bottom+scrollY+4)+'px';SAVEM.style.left=Math.max(8,rc.right+scrollX-SAVEM.offsetWidth)+'px';SAVEM.querySelector('button').focus();
 }
 function closeSaveMenu(){SAVEM.hidden=true;}

@@ -275,7 +275,9 @@ body.touring .log{z-index:61}
 .card.rule.flash{outline:2px solid var(--gold);outline-offset:2px}
 .loaderr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:12px 14px;border-radius:8px;background:#3a1f1b;border:1px solid #6b3730;color:#ffcbc4;font-size:15px}
 .loaderr[hidden]{display:none}
-button.busy{opacity:.75;cursor:progress}
+button.busy{opacity:.85;cursor:progress}
+button.glb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;max-width:420px}
+button.glb .glwhy{font-size:12px;line-height:1.4;white-space:normal}
 .glstale{color:var(--dim)}
 .loaderr b{color:#ff9e92}
 .loaderr .sm{margin-left:auto}
@@ -1480,20 +1482,28 @@ function glRender(box,L,stale){const dn=gameDirName();const head=`<div class="ro
 // last list, shown instantly next time while the folder is read again
 function glCached(){if(hasFs()||!DIRH)return null;try{const c=JSON.parse(LS.get('dfe-glcache')||'null');if(!c||c.dir!==DIRH.name)return null;
   return c.items.map(x=>({...x,read:async()=>{if(!(await dirPerm(DIRH)))throw new Error('EPERM');const d=x.online?await DIRH.getDirectoryHandle('OnlineFilters'):DIRH;return (await (await d.getFileHandle(x.name)).getFile()).text();}}));}catch(e){return null;}}
+function glTick(b,ms){const el=Math.floor(ms/1000);b.innerHTML=`<span>게임 폴더를 읽는 중…${el?` ${el}초`:''}</span><small class="hint glwhy">${GL_WHY} ${glEstimate()}</small>`;}
+function glTimes(){try{return JSON.parse(LS.get('dfe-gltimes')||'[]');}catch(e){return [];}}
+function glEstimate(){const T=glTimes().slice(-10);const sec=x=>Math.max(1,Math.round(x/1000));if(!T.length)return '보통 1초 안이고, 길면 30초쯤 걸려요';
+  const so=[...T].sort((a,b)=>a-b);const med=so[Math.floor(so.length/2)],mx=so[so.length-1];
+  if(mx>=1500&&med>=1000&&sec(med)===sec(mx))return `보통 ${sec(mx)}초쯤 걸려요`;
+  return mx<1500?'보통 1초 안에 끝나요':(med<1000?'보통 1초 안이고':`보통 ${sec(med)}초쯤이고`)+`, 길면 ${sec(mx)}초쯤 걸려요`;}
+const GL_WHY='게임이 켜져 있거나 내 문서 폴더가 OneDrive와 연동돼 있으면 오래 걸릴 수 있어요!';
 function glBusy(on,box){const b=box===OMENU?OMENU.querySelector('[data-om="game"]'):$('#pickFromGame');if(!b)return;
-  if(on){if(!b.dataset.lab)b.dataset.lab=b.innerHTML;b.innerHTML=box===OMENU?'<span>게임 폴더를 읽는 중…</span>':'게임 폴더를 읽는 중…';b.classList.add('busy');b.setAttribute('aria-busy','true');}
-  else if(b.dataset.lab){b.innerHTML=b.dataset.lab;delete b.dataset.lab;b.classList.remove('busy');b.removeAttribute('aria-busy');}}
+  if(on){if(!b.dataset.lab)b.dataset.lab=b.innerHTML;b.classList.add('busy','glb');b.setAttribute('aria-busy','true');glTick(b,0);}
+  else if(b.dataset.lab){b.innerHTML=b.dataset.lab;delete b.dataset.lab;b.classList.remove('busy','glb');b.removeAttribute('aria-busy');}}
 async function showGameList(target){const box=(target&&target.nodeType)?target:$('#gameList');if(showGameList.run)return;showGameList.run=true;GLBOX=box;
   const c=glCached();if(c){GL=c;box.hidden=false;glRender(box,c,true);}
   // with a remembered list the user can pick right away, so the button stays normal; otherwise show progress on it
   if(!c)glBusy(true,box);const t0=performance.now();
-  const slowT=setTimeout(()=>{const b=box===OMENU?OMENU.querySelector('[data-om="game"]'):$('#pickFromGame');if(b&&b.classList.contains('busy'))b.innerHTML=(box===OMENU?'<span>아직 읽는 중… 조금만 기다려 주세요</span>':'아직 읽는 중… 조금만 기다려 주세요');
-    const st=box.querySelector('.glstale');if(st)st.textContent='· 새 목록 확인 중… (폴더가 느리게 응답해요. 지금 목록에서 골라도 돼요)';},4000);
+  const slowT=setInterval(()=>{const ms=performance.now()-t0;const b=box===OMENU?OMENU.querySelector('[data-om="game"]'):$('#pickFromGame');if(b&&b.classList.contains('glb'))glTick(b,ms);
+    const st=box.querySelector('.glstale');if(st&&ms>1000)st.textContent=`· 새 목록 확인 중… ${Math.floor(ms/1000)}초 (지금 목록에서 골라도 돼요. ${GL_WHY} ${glEstimate()})`;},1000);
   try{const L=await listGameFilters();if(!L)return;const closed=c&&box===OMENU&&OMENU.hidden;if(!closed){GL=L;box.hidden=false;glRender(box,L,false);}
     if(!hasFs()&&DIRH)LS.set('dfe-glcache',JSON.stringify({dir:DIRH.name,items:L.map(f=>({name:f.name,label:f.label,online:!!f.online}))}));
+    {const T2=glTimes();T2.push(Math.round(performance.now()-t0));LS.set('dfe-gltimes',JSON.stringify(T2.slice(-10)));}
     {const T=listGameFilters.t||{};const r=x=>Math.round(x||0)+'ms';console.info('[편집기] 게임 폴더 목록',Math.round(performance.now()-t0)+'ms',L.length+'개',`(권한 확인 ${r(T.perm)} · 게임 폴더 목록 ${r(T.dir)} · OnlineFilters 목록 ${r(T.olist)} · 온라인 필터 이름 ${r(T.online)})`);}}
   catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');if(c)glRender(box,c,false);}
-  finally{clearTimeout(slowT);showGameList.run=false;glBusy(false,box);}}
+  finally{clearInterval(slowT);showGameList.run=false;glBusy(false,box);}}
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));
 const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.contains(e.target);if(await ensureDir()){$('#loadErr').hidden=true;toast(`"${DIRH.name}" 폴더 권한을 받았어요.`);if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}return;}
   if(!e.target.closest('[data-gchg]'))return;

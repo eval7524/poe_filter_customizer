@@ -1484,13 +1484,16 @@ function glBusy(on,box){const b=box===OMENU?OMENU.querySelector('[data-om="game"
   if(on){if(!b.dataset.lab)b.dataset.lab=b.innerHTML;b.innerHTML=box===OMENU?'<span>게임 폴더를 읽는 중…</span>':'게임 폴더를 읽는 중…';b.classList.add('busy');b.setAttribute('aria-busy','true');}
   else if(b.dataset.lab){b.innerHTML=b.dataset.lab;delete b.dataset.lab;b.classList.remove('busy');b.removeAttribute('aria-busy');}}
 async function showGameList(target){const box=(target&&target.nodeType)?target:$('#gameList');if(showGameList.run)return;showGameList.run=true;GLBOX=box;
-  const c=glCached();if(c&&box!==OMENU){GL=c;box.hidden=false;glRender(box,c,true);}
-  glBusy(true,box);const t0=performance.now();
-  try{const L=await listGameFilters();if(!L)return;GL=L;box.hidden=false;glRender(box,L,false);
+  const c=glCached();if(c){GL=c;box.hidden=false;glRender(box,c,true);}
+  // with a remembered list the user can pick right away, so the button stays normal; otherwise show progress on it
+  if(!c)glBusy(true,box);const t0=performance.now();
+  const slowT=setTimeout(()=>{const b=box===OMENU?OMENU.querySelector('[data-om="game"]'):$('#pickFromGame');if(b&&b.classList.contains('busy'))b.innerHTML=(box===OMENU?'<span>아직 읽는 중… 조금만 기다려 주세요</span>':'아직 읽는 중… 조금만 기다려 주세요');
+    const st=box.querySelector('.glstale');if(st)st.textContent='· 새 목록 확인 중… (폴더가 느리게 응답해요. 지금 목록에서 골라도 돼요)';},4000);
+  try{const L=await listGameFilters();if(!L)return;const closed=c&&box===OMENU&&OMENU.hidden;if(!closed){GL=L;box.hidden=false;glRender(box,L,false);}
     if(!hasFs()&&DIRH)LS.set('dfe-glcache',JSON.stringify({dir:DIRH.name,items:L.map(f=>({name:f.name,label:f.label,online:!!f.online}))}));
     {const T=listGameFilters.t||{};const r=x=>Math.round(x||0)+'ms';console.info('[편집기] 게임 폴더 목록',Math.round(performance.now()-t0)+'ms',L.length+'개',`(권한 확인 ${r(T.perm)} · 게임 폴더 목록 ${r(T.dir)} · OnlineFilters 목록 ${r(T.olist)} · 온라인 필터 이름 ${r(T.online)})`);}}
   catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');if(c)glRender(box,c,false);}
-  finally{showGameList.run=false;glBusy(false,box);}}
+  finally{clearTimeout(slowT);showGameList.run=false;glBusy(false,box);}}
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));
 const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.contains(e.target);if(await ensureDir()){$('#loadErr').hidden=true;toast(`"${DIRH.name}" 폴더 권한을 받았어요.`);if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}return;}
   if(!e.target.closest('[data-gchg]'))return;

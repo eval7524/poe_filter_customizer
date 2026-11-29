@@ -1383,7 +1383,7 @@ document.addEventListener('click',e=>{if(e.target.id==='loadErrX')$('#loadErr').
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const OMENU=document.createElement('div');OMENU.className='menu';OMENU.hidden=true;OMENU.setAttribute('role','menu');document.body.appendChild(OMENU);
 function openOpenMenu(btn){if(!OMENU.hidden){OMENU.hidden=true;return;}
-  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>'+(gameDirName()?`<button role="menuitem" data-gchg><span>게임 폴더 바꾸기</span><small class="hint">지금: ${esc(gameDirName())}</small></button>`:''):'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}`;
+  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>'+(gameDirName()?(!hasFs()&&/prompt|denied|gone/.test(dirState)?`<button role="menuitem" data-gperm><span>폴더 권한 다시 켜기</span><small class="hint">${esc(gameDirName())} · 권한 꺼짐</small></button>`:'')+`<button role="menuitem" data-gchg><span>게임 폴더 바꾸기</span><small class="hint">지금: ${esc(gameDirName())}</small></button>`:''):'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}`;
   const rc=btn.getBoundingClientRect();OMENU.hidden=false;OMENU.style.top=(rc.bottom+scrollY+4)+'px';OMENU.style.left=Math.max(8,Math.min(rc.left+scrollX,scrollX+innerWidth-OMENU.offsetWidth-8))+'px';}
 $('#openBtn').onclick=()=>openOpenMenu($('#openBtn'));$('#openBtn2').onclick=()=>openOpenMenu($('#openBtn2'));
 OMENU.addEventListener('click',e=>{if(e.target.closest('label'))setTimeout(()=>OMENU.hidden=true,0);else if(e.target.closest('[data-om="game"]'))showGameList(OMENU);});
@@ -1434,7 +1434,7 @@ async function listGameFilters(){
   if(hasFs()){let dir=poeDir||await findPoeDir();if(!dir)throw new Error('ENOENT');poeDir=dir;LS.set('dfe-poedir',dir);
     for(const e of await DESK.fs.readdir(dir))if(e.isFile&&/\.filter$/i.test(e.name))out.push({name:e.name,label:e.name,read:()=>DESK.fs.readFile(joinPath(dir,e.name),'utf8')});
     const od=joinPath(dir,'OnlineFilters');if(await DESK.fs.exists(od))for(const e of await DESK.fs.readdir(od))if(e.isFile){const p2=joinPath(od,e.name);const t=await DESK.fs.readFile(p2,'utf8').catch(()=>'');if(/^#Online Item Filter/.test(t))out.push({name:e.name,label:head(t)||e.name,online:true,read:async()=>t});}
-  }else{if(!DIRH&&!(await pickDir()))return null;if(!(await dirPerm(DIRH)))throw new Error('EPERM');
+  }else{if(!(await ensureDir()))return null;
     for await (const [n,h] of DIRH.entries()){if(h.kind==='file'&&/\.filter$/i.test(n))out.push({name:n,label:n,read:async()=>(await h.getFile()).text()});
       if(h.kind==='directory'&&n==='OnlineFilters')for await (const [n2,h2] of h.entries()){if(h2.kind!=='file')continue;const t=await (await h2.getFile()).text();if(/^#Online Item Filter/.test(t))out.push({name:n2,label:head(t)||n2,online:true,read:async()=>t});}}}
   return out.sort((a,b)=>(a.online-b.online)||a.label.localeCompare(b.label));
@@ -1446,7 +1446,8 @@ let GLBOX=null;async function showGameList(target){try{const L=await listGameFil
   box.innerHTML=head+(L.length?`<div class="mh" style="text-align:left">필터를 골라 주세요</div>`+L.map((f,i)=>`<button data-gf="${i}"><span>${esc(f.label)}</span><small class="hint">${f.online?'온라인 필터':'.filter 파일'}</small></button>`).join(''):'<p class="hint">이 폴더에는 필터가 없어요. 문서 → My Games → <b>Path of Exile</b> 폴더가 맞는지 확인하고, 아니면 위 "다른 폴더로 바꾸기"를 눌러 주세요.</p>');}
   catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');}}
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));
-const onGL=async e=>{if(!e.target.closest('[data-gchg]'))return;
+const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.contains(e.target);if(await ensureDir()){toast(`"${DIRH.name}" 폴더 권한을 다시 켰어요.`);if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}return;}
+  if(!e.target.closest('[data-gchg]'))return;
   if(hasFs()){if(P)showTab('backup');toast('"내보내기·백업" 탭의 Path of Exile 폴더 칸에서 경로를 바꿀 수 있어요.');return;}
   const inMenu=OMENU.contains(e.target);if(await pickDir()){if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}};
 $('#gameList').addEventListener('click',onGL);$('#gameDirLine').addEventListener('click',onGL);OMENU.addEventListener('click',onGL);
@@ -1456,7 +1457,8 @@ $('#trySample').onclick=async()=>{const b=$('#trySample');b.disabled=true;b.text
   catch(e){toast('예시 필터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');}
   b.disabled=false;b.textContent='예시 필터로 둘러보기';};
 function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;$('#onlinePick').disabled=!can;$('#onlineNote').hidden=can;
-  const dn=gameDirName();const gl=$('#gameDirLine');gl.hidden=!(can&&dn);if(can&&dn)gl.innerHTML=`연결된 폴더: <b>${esc(dn)}</b> <button class="sm" data-gchg>다른 폴더로 바꾸기</button>`;}
+  const dn=gameDirName();const gl=$('#gameDirLine');gl.hidden=!(can&&dn);const off=!hasFs()&&(dirState==='prompt'||dirState==='denied'||dirState==='gone');
+  if(can&&dn)gl.innerHTML=`연결된 폴더: <b>${esc(dn)}</b>${off?` <span style="color:var(--warn)">(권한 꺼짐)</span> <button class="sm pri" data-gperm>권한 다시 켜기</button>`:''} <button class="sm" data-gchg>다른 폴더로 바꾸기</button>`;}
 
 // ---------- first-use tour ----------
 const TOUR=[
@@ -1565,10 +1567,17 @@ const HDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=i
   async del(k){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}};
 const canPickDir=()=>!IN_CLAUDE&&typeof window.showDirectoryPicker==='function';
 async function dirPerm(h){const o={mode:'readwrite'};try{if((await h.queryPermission(o))==='granted')return true;return (await h.requestPermission(o))==='granted';}catch(e){return false;}}
-async function pickDir(){try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});renderDesk();renderStart();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');return false;}}
+let dirState='';// '', 'granted', 'prompt', 'denied', 'gone'
+async function checkDirState(){if(!DIRH){dirState='';return dirState;}try{dirState=await DIRH.queryPermission({mode:'readwrite'});}catch(e){dirState='gone';}return dirState;}
+// make sure we can use the folder: ask again if permission was taken away, re-pick if that fails
+async function ensureDir(){if(!DIRH)return pickDir();
+  if(await dirPerm(DIRH)){dirState='granted';renderStart();return true;}
+  await checkDirState();renderStart();
+  toast(`"${DIRH.name}" 폴더 권한이 꺼져 있어요. 폴더를 다시 골라 주시면 권한이 다시 켜져요.`);
+  const ok=await pickDir(true);if(!ok){renderStart();}return ok;}
+async function pickDir(quiet){try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});dirState='granted';renderDesk();renderStart();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(e&&e.name==='SecurityError')toast('폴더 권한이 꺼져 있어요. "권한 다시 켜기" 버튼을 눌러 주세요.');else if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');renderStart();return false;}}
 async function dirSave(fname,mode){
-  if(!DIRH&&!(await pickDir()))return;
-  if(!(await dirPerm(DIRH))){toast('폴더에 저장할 권한이 없어요. 다시 연결해 주세요.');return;}
+  if(!(await ensureDir()))return;
   try{let existed=true;try{await DIRH.getFileHandle(fname);}catch(e){existed=false;}
     if(existed&&mode&&!(await askOverwrite(fname,mode,DIRH.name+' 폴더'))){toast('저장을 취소했어요.');return;}
     const fh=await DIRH.getFileHandle(fname,{create:true});const wr=await fh.createWritable();await wr.write(buildOut());await wr.close();
@@ -1576,8 +1585,7 @@ async function dirSave(fname,mode){
     toast(`${DIRH.name} 폴더에 ${fname} ${existed?'덮어썼어요':'저장했어요'}. 게임에서 필터를 새로고침하세요.`);}catch(e){toast('저장하지 못했어요: '+(e&&e.message||e));}
 }
 async function dirSounds(){
-  if(!DIRH&&!(await pickDir()))return;
-  if(!(await dirPerm(DIRH))){toast('폴더를 읽을 권한이 없어요.');return;}
+  if(!(await ensureDir()))return;
   let n=0;try{for await (const [name,h] of DIRH.entries()){if(h.kind!=='file'||!/\.(mp3|wav|ogg)$/i.test(name))continue;const f=await h.getFile();addSound(name,f);n++;if(sndPersist)await SDB.put(name,f).catch(()=>{sndPersist=false;});}}catch(e){toast('사운드를 읽지 못했어요.');return;}
   toast(n?`${DIRH.name} 폴더에서 사운드 ${n}개를 불러왔어요.`:'그 폴더에 사운드 파일이 없어요.');renderSounds();
 }
@@ -1589,11 +1597,12 @@ function drawIcon(){const c=document.createElement('canvas');c.width=c.height=25
   g.fillStyle='#d8c29a';g.beginPath();g.moveTo(58,64);g.lineTo(198,64);g.lineTo(144,132);g.lineTo(144,196);g.lineTo(112,212);g.lineTo(112,132);g.closePath();g.fill();
   g.fillStyle='#c8463a';g.beginPath();g.arc(186,186,22,0,Math.PI*2);g.fill();return c.toDataURL('image/png');}
 async function initDesk(){
-  if(canPickDir()){try{const h=await HDB.get('poe');if(h)DIRH=h;}catch(e){}}
+  if(canPickDir()){try{const h=await HDB.get('poe');if(h){DIRH=h;await checkDirState();}}catch(e){}}
   try{DESK=window.claude&&window.claude.use?await window.claude.use('desktop'):null;}catch(e){DESK=null;}
   try{deskInstall=DESK&&DESK.install?await DESK.install.state():'unavailable';}catch(e){deskInstall='unavailable';}
   if(hasFs()){try{DESK.app.dock.setIcon(drawIcon()).catch(()=>{});}catch(e){}}
   renderDesk();renderStart();
+  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&DIRH&&!hasFs()){const b=dirState;await checkDirState();if(b!==dirState)renderStart();}});
 }
 function outFile(){return base()+'.filter';}
 function joinPath(d,f){return d.replace(/[\\/]+$/,'')+(d.includes('\\')&&!d.includes('/')?'\\':'/')+f;}

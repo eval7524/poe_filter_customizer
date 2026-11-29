@@ -144,18 +144,21 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .tier.open .thead .arrow{transform:rotate(90deg)}
 .tier.open{border-color:var(--edge)}
 .tsty{background:#1a1611;border:1px solid var(--edge2);border-radius:6px;padding:4px 12px 12px;margin-bottom:12px}
-.log{position:fixed;left:16px;bottom:16px;z-index:15;width:270px;max-width:calc(100vw - 32px);background:#1f1a14;border:1px solid var(--edge);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.log{position:fixed;left:16px;bottom:16px;z-index:15;width:300px;max-width:calc(100vw - 32px);background:#1f1a14;border:1px solid var(--edge);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .log:not(.open){width:auto}
 .loghead{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;min-height:42px;padding:8px 12px;font-size:14px;color:var(--gold);font-weight:700}
 .logn{background:var(--acc);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
 .log .arrow{margin-left:auto;transform:rotate(-90deg)}
 .log.open .arrow{transform:rotate(90deg)}
 .logl{list-style:none;margin:0;padding:0 8px 8px;max-height:min(50vh,380px);overflow-y:auto}
-.logl li{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--edge2)}
-.logl li:first-child .logl1{color:var(--ink);font-weight:500}
-.logt{flex:1;min-width:0;display:flex;flex-direction:column}
-.logl1{font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.loga{font-size:12px;color:var(--dim)}
+.logl li{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-top:1px solid var(--edge2)}
+.logt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.logh{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.logd{font-size:13px;color:var(--dim);line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.logl li:first-child .logd{color:var(--ink)}
+.logl1{font-size:14px;color:var(--dim);font-weight:700}
+.logl li:first-child .logl1{color:var(--gold)}
+.loga{font-size:12px;color:var(--dim);flex:none}
 .logl .sm{min-height:32px;padding:2px 10px;font-size:13px;flex:none}
 .ichip.found{background:var(--gold);color:#1a140c;border-color:#fff3d0;font-weight:700;box-shadow:0 0 0 3px rgba(216,194,154,.35),0 0 14px rgba(216,194,154,.6)}
 .tier.has-found{border-color:var(--gold)}
@@ -589,7 +592,7 @@ let hist=[],tab='rules';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200);}
 function save(){LS.set('dfe-state',JSON.stringify(S));$('#jsonView').value=JSON.stringify(S,null,2);}
-function commit(label){commit.basePending=null;hist.push({l:label||'변경',s:JSON.stringify(S),t:Date.now()});if(hist.length>60)hist.shift();$('#undoBtn').disabled=false;renderLog();}
+function commit(label,detail){commit.basePending=null;hist.push({l:label||'변경',d:detail||'',s:JSON.stringify(S),t:Date.now()});if(hist.length>60)hist.shift();$('#undoBtn').disabled=false;renderLog();}
 function changed(){save();renderGround();}
 
 // ---------- helpers ----------
@@ -729,7 +732,7 @@ function closeDD(){DD.hidden=true;ddCtx=null;}
 function pickItem(o){
   const inp=ddCtx;if(!inp||!o)return;const kind=inp.dataset.pick;
   if(kind==='gs'){inp.value='';closeDD();inp.blur();showItemPanel(o.v,true);return;}
-  const card=inp.closest('.card[data-i]');const i=+card.dataset.i;const r=S.rules[i];commit('규칙에 '+(kind==='cls'?'종류':'아이템')+' 추가: '+(kind==='cls'?clsKo(o.v):ko(o.v)));
+  const card=inp.closest('.card[data-i]');const i=+card.dataset.i;const r=S.rules[i];commit('규칙에 '+(kind==='cls'?'종류':'아이템')+' 추가',(kind==='cls'?clsKo(o.v):ko(o.v))+' → '+ruleName(r));
   if(kind==='cls'){const L=r.cls.split('\n').map(s=>s.trim()).filter(Boolean);L.push(o.v);r.cls=L.join('\n');r.clsExact=true;}
   else{r.base.push(o.v);}
   closeDD();renderCard(i);changed();const ni=$(`#rules .card[data-i="${i}"] [data-pick="${kind}"]`);if(ni)ni.focus();
@@ -743,7 +746,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!ddItems.length)return;ddSel=(ddSel+(e.key==='ArrowDown'?1:-1)+ddItems.length)%ddItems.length;DD.querySelectorAll('.ddi').forEach((d,j)=>d.classList.toggle('on',j===ddSel));const on=DD.querySelector('.ddi.on');if(on)on.scrollIntoView({block:'nearest'});}
   else if(e.key==='Enter'){e.preventDefault();if(ddItems[ddSel])pickItem(ddItems[ddSel]);}
   else if(e.key==='Escape')closeDD();
-  else if(e.key==='Backspace'&&!t.value&&(t.dataset.pick==='cls'||t.dataset.pick==='base')){const card=t.closest('.card[data-i]');const i=+card.dataset.i;const r=S.rules[i];commit('규칙 조건 빼기');if(t.dataset.pick==='cls'){const L=r.cls.split('\n').filter(Boolean);L.pop();r.cls=L.join('\n');}else r.base.pop();renderCard(i);changed();const ni=$(`#rules .card[data-i="${i}"] [data-pick="${t.dataset.pick}"]`);if(ni)ni.focus();}
+  else if(e.key==='Backspace'&&!t.value&&(t.dataset.pick==='cls'||t.dataset.pick==='base')){const card=t.closest('.card[data-i]');const i=+card.dataset.i;const r=S.rules[i];commit('규칙에서 '+(t.dataset.pick==='cls'?'종류':'아이템')+' 빼기',ruleName(r));if(t.dataset.pick==='cls'){const L=r.cls.split('\n').filter(Boolean);L.pop();r.cls=L.join('\n');}else r.base.pop();renderCard(i);changed();const ni=$(`#rules .card[data-i="${i}"] [data-pick="${t.dataset.pick}"]`);if(ni)ni.focus();}
 });
 window.addEventListener('resize',closeDD);
 
@@ -838,11 +841,11 @@ $('#rules').addEventListener('click',e=>{
   const hd=e.target.closest('.rhead');if(hd&&!e.target.closest('button,input,select,label,a,[data-play]')){if(openRules.has(r.id))openRules.delete(r.id);else openRules.add(r.id);saveROpen();renderCard(i);const nh=$(`#rules .card[data-i="${i}"] .rhead`);if(nh)nh.focus();return;}
   const b=e.target.closest('button');
   if(!b){const pk=e.target.closest('.pick');if(pk)pk.querySelector('input').focus();return;}
-  if(b.dataset.rm){commit('규칙에서 '+(b.dataset.rm==='cls'?'종류':'아이템')+' 빼기');if(b.dataset.rm==='cls'){const L=r.cls.split('\n').map(s=>s.trim()).filter(Boolean);L.splice(+b.dataset.j,1);r.cls=L.join('\n');}else r.base.splice(+b.dataset.j,1);renderCard(i);changed();return;}
-  if(b.dataset.act){commit('규칙을 '+(b.dataset.act==='Show'?'표시로':'숨김으로')+' 변경');r.action=b.dataset.act;}
-  else if(b.dataset.mv){commit('규칙 순서 변경');const j=i+ +b.dataset.mv;[S.rules[i],S.rules[j]]=[S.rules[j],S.rules[i]];}
-  else if('dup' in b.dataset){commit('규칙 복제');S.rules.splice(i+1,0,{...JSON.parse(JSON.stringify(r)),id:'r'+Date.now().toString(36)});}
-  else if('del' in b.dataset){commit('규칙 삭제: '+(r.note||ruleTitle(r)));S.rules.splice(i,1);toast('삭제했어요. 되돌리기로 복구할 수 있어요.');}
+  if(b.dataset.rm){commit('규칙에서 '+(b.dataset.rm==='cls'?'종류':'아이템')+' 빼기',(b.dataset.rm==='cls'?clsKo(r.cls.split('\n').map(x=>x.trim()).filter(Boolean)[+b.dataset.j]||''):ko(r.base[+b.dataset.j]||''))+' ← '+ruleName(r));if(b.dataset.rm==='cls'){const L=r.cls.split('\n').map(s=>s.trim()).filter(Boolean);L.splice(+b.dataset.j,1);r.cls=L.join('\n');}else r.base.splice(+b.dataset.j,1);renderCard(i);changed();return;}
+  if(b.dataset.act){commit('규칙을 '+(b.dataset.act==='Show'?'표시로':'숨김으로')+' 변경',ruleName(r));r.action=b.dataset.act;}
+  else if(b.dataset.mv){commit('규칙 순서 변경',ruleName(r)+(b.dataset.mv==='-1'?' ↑':' ↓'));const j=i+ +b.dataset.mv;[S.rules[i],S.rules[j]]=[S.rules[j],S.rules[i]];}
+  else if('dup' in b.dataset){commit('규칙 복제',ruleName(r));S.rules.splice(i+1,0,{...JSON.parse(JSON.stringify(r)),id:'r'+Date.now().toString(36)});}
+  else if('del' in b.dataset){commit('규칙 삭제',ruleName(r));S.rules.splice(i,1);toast('삭제했어요. 되돌리기로 복구할 수 있어요.');}
   else return;
   renderRules();changed();
 });
@@ -856,7 +859,7 @@ function readRuleCard(card,r){
 function refreshHead(card,r){const i=+card.dataset.i;const t=document.createElement('div');t.innerHTML=cardHtml(r,i);const nh=t.querySelector('.rhead');const oh=card.querySelector('.rhead');if(nh&&oh){const foc=document.activeElement&&oh.contains(document.activeElement)&&document.activeElement.dataset.k==='on';oh.replaceWith(nh);if(foc){const c=nh.querySelector('[data-k="on"]');if(c)c.focus();}}}
 $('#rules').addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('rhead')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();}});
 $('#rules').addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))commit.pending=true;});
-$('#rules').addEventListener('input',e=>{const card=e.target.closest('.card[data-i]');if(!card||e.target.dataset.pick)return;if(commit.pending){const r0=S.rules[+card.dataset.i];commit('규칙 수정: '+(r0.note||ruleTitle(r0)));commit.pending=false;}
+$('#rules').addEventListener('input',e=>{const card=e.target.closest('.card[data-i]');if(!card||e.target.dataset.pick)return;if(commit.pending){const r0=S.rules[+card.dataset.i];commit('규칙 수정',ruleName(r0));commit.pending=false;}
   const r=S.rules[+card.dataset.i];readRuleCard(card,r);
   if(card.classList.contains('open')){const sv=card.querySelector('[data-s="size-v"]');if(sv)sv.textContent=r.style.size||'기본';
   card.querySelector('.rbody .drop').outerHTML=dropHtml(r.style,ruleTitle(r),r.action==='Hide','',ruleRarity(r),r.base[0]);
@@ -872,7 +875,7 @@ function renderSounds(){
   $('#sndRows').innerHTML=keys.map(k=>`<tr><td>${/^\d+$/.test(k)?'기본 사운드 #'+esc(k):esc(k)}</td><td class="n">${SOUNDS[k]}</td><td><button class="playb" data-play="${esc(/^\d+$/.test(k)?'#'+k:k)}" aria-label="듣기">▶</button></td><td><select data-snd="${esc(k)}" style="width:100%" aria-label="바꿀 사운드">${soundOptions(S.sound.map[k]?{file:S.sound.map[k]}:null,'그대로')}</select></td></tr>`).join('')||'<tr><td colspan="4">사운드가 없어요</td></tr>';
   $('#sndVolOn').checked=!!S.sound.vol;$('#sndVol').value=S.sound.vol||300;$('#sndVol').disabled=!S.sound.vol;$('#sndVol').parentElement.querySelector('[data-volv]').textContent=S.sound.vol?volText(S.sound.vol):'그대로';$('#sndMute').checked=!!S.sound.mute;renderSoundFiles();
 }
-$('#sndRows').addEventListener('change',e=>{const k=e.target.dataset.snd;if(k==null)return;commit('사운드 바꾸기: '+k.replace(/^(\d+)$/,'기본 #$1'));const v=e.target.value.trim();if(v)S.sound.map[k]=v;else delete S.sound.map[k];changed();});
+$('#sndRows').addEventListener('change',e=>{const k=e.target.dataset.snd;if(k==null)return;commit('사운드 바꾸기',k.replace(/^(\d+)$/,'기본 #$1')+' → '+(e.target.value.trim()||'그대로'));const v=e.target.value.trim();if(v)S.sound.map[k]=v;else delete S.sound.map[k];changed();});
 $('#sndVol').onchange=()=>{if(!$('#sndVolOn').checked)return;commit('전체 볼륨 변경');S.sound.vol=Math.max(1,Math.min(300,+$('#sndVol').value));changed();renderSounds();};
 $('#sndVolOn').onchange=()=>{commit($('#sndVolOn').checked?'전체 볼륨 맞추기 켬':'전체 볼륨 맞추기 끔');S.sound.vol=$('#sndVolOn').checked?Math.max(1,+$('#sndVol').value||300):null;changed();renderSounds();};
 $('#sndMute').onchange=()=>{commit($('#sndMute').checked?'모든 사운드 끔':'모든 사운드 켬');S.sound.mute=$('#sndMute').checked;changed();};
@@ -947,7 +950,7 @@ function renderView(){
     return `<div class="sec${open?' open':''}"><button class="shead" data-sec="${esc(t)}" aria-expanded="${open}"><span class="arrow" aria-hidden="true">▸</span><span class="stitle">${esc(typeKo(t))}</span><span class="smeta">티어 ${L.length}개${items?` · 아이템 ${items}개`:''}${hid?` · 숨김 ${hid}`:''}${chg?` · <b style="color:var(--warn)">바꿈 ${chg}</b>`:''}</span><span class="minis">${open?'':minis}</span></button>${open?`<div class="sbody"><p class="hint" style="margin:0 0 10px">위에 있는 티어가 먼저 적용돼요.</p>${L.map(tierCard).join('')}</div>`:''}</div>`;}).join('')||'<p class="hint">이 카테고리에는 규칙이 없어요.</p>';
 }
 function moveItem(base,to,quiet){
-  const T=blockByKey(to);if(!T)return;commit(ko(base)+' → '+tierName(T));const home=ORIG[T.type+'|'+base];
+  const T=blockByKey(to);if(!T)return;commit('티어 옮기기',`${ko(base)} → ${typeKo(T.type)} ${tierName(T)}`);const home=ORIG[T.type+'|'+base];
   if(home===to)delete S.mv[base];else S.mv[base]=to;
   changed();if(tab==='view')renderView();if(panelItem)showItemPanel(panelItem);
   if(!quiet)toast(`${ko(base)} → ${typeKo(T.type)} ${tierName(T)}`);
@@ -985,15 +988,15 @@ onTiers('click',e=>{
   const th=e.target.closest('.thead');if(th&&!e.target.closest('button,input,select,a')){const k=th.closest('.tier').dataset.key;openKey=openKey===k?null:k;refreshTiers();const nt=e.currentTarget.querySelector(`.tier[data-key="${CSS.escape(k)}"] .thead`);if(nt)nt.focus();return;}
   const b=e.target.closest('button');const card=e.target.closest('.tier');if(!b||!card)return;const k=card.dataset.key;const blk=blockByKey(k);
   if(b.dataset.more){expanded.add(b.dataset.more);refreshTiers();return;}
-  if('tog' in b.dataset){const cur0=(S.ov[k]&&S.ov[k].action)||blk.action;commit(typeKo(blk.type)+' '+tierName(blk)+(cur0==='Hide'?' 보이게':' 숨기기'));const ov=S.ov[k]||(S.ov[k]={});const cur=ov.action||blk.action;ov.action=cur==='Hide'?'Show':'Hide';if(ov.action===blk.action)delete ov.action;if(!ov.action&&!ov.style)delete S.ov[k];changed();}
+  if('tog' in b.dataset){const cur0=(S.ov[k]&&S.ov[k].action)||blk.action;commit(cur0==='Hide'?'티어 보이게':'티어 숨기기',typeKo(blk.type)+' '+tierName(blk));const ov=S.ov[k]||(S.ov[k]={});const cur=ov.action||blk.action;ov.action=cur==='Hide'?'Show':'Hide';if(ov.action===blk.action)delete ov.action;if(!ov.action&&!ov.style)delete S.ov[k];changed();}
   else if('edit' in b.dataset){openKey=openKey===k?null:k;}
-  else if('reset' in b.dataset){commit(typeKo(blk.type)+' '+tierName(blk)+' 원래대로');delete S.ov[k];changed();}
+  else if('reset' in b.dataset){commit('티어 원래대로',typeKo(blk.type)+' '+tierName(blk));delete S.ov[k];changed();}
   else return;
   refreshTiers();
 });
 onTiers('keydown',e=>{if(e.target.classList.contains('thead')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();return;}const chip=e.target.closest('.ichip');if(chip&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMenu(chip,chip.dataset.base,chip.dataset.from);}});
 onTiers('input',e=>{const card=e.target.closest('.tier');if(!card||!e.target.closest('.sty'))return;const k=card.dataset.key;const blk=blockByKey(k);
-  if(commit.basePending!==k){commit(typeKo(blk.type)+' '+tierName(blk)+' 모양 변경');commit.basePending=k;}
+  if(commit.basePending!==k){commit('티어 모양 변경',typeKo(blk.type)+' '+tierName(blk));commit.basePending=k;}
   const orig=readStyle(blk.body);const ns=readStyleEditor(card.querySelector('.sty'),orig);const diff={};
   for(const f of ['size','text','border','bg','effect','icon','sound'])if(JSON.stringify(ns[f]??null)!==JSON.stringify(orig[f]??null))diff[f]=ns[f]??null;
   const ov=S.ov[k]||(S.ov[k]={});if(Object.keys(diff).length)ov.style=diff;else delete ov.style;if(!ov.action&&!ov.style)delete S.ov[k];
@@ -1002,7 +1005,7 @@ onTiers('input',e=>{const card=e.target.closest('.tier');if(!card||!e.target.clo
 
 // ---------- auto rules from search ----------
 function addToAuto(base,kind){
-  commit(ko(base)+(kind==='Hide'?' 항상 숨기기':' 항상 강조하기'));const other=kind==='Hide'?'Show':'Hide';
+  commit(kind==='Hide'?'항상 숨기기':'항상 강조하기',ko(base));const other=kind==='Hide'?'Show':'Hide';
   const o=S.rules.find(r=>r.auto===other);if(o)o.base=o.base.filter(v=>v!==base);
   let r=S.rules.find(r=>r.auto===kind);
   if(!r){r=makeRule(kind);r.auto=kind;r.note=kind==='Hide'?'검색에서 숨긴 아이템':'검색에서 강조한 아이템';S.rules.unshift(r);}
@@ -1010,7 +1013,7 @@ function addToAuto(base,kind){
   changed();if(tab==='rules')renderRules();if(panelItem)showItemPanel(panelItem);
   toast(`${ko(base)}: 내 규칙 "${r.note}"에 넣었어요.`);
 }
-function removeFromMy(base){commit(ko(base)+' 내 규칙에서 빼기');for(const r of S.rules)r.base=r.base.filter(v=>v!==base);changed();if(tab==='rules')renderRules();showItemPanel(base);toast('내 규칙에서 뺐어요.');}
+function removeFromMy(base){commit('내 규칙에서 빼기',ko(base));for(const r of S.rules)r.base=r.base.filter(v=>v!==base);changed();if(tab==='rules')renderRules();showItemPanel(base);toast('내 규칙에서 뺐어요.');}
 
 // ---------- item panel (global search) ----------
 let panelItem=null;
@@ -1094,7 +1097,7 @@ function renderKo(){
   $('#koList').innerHTML=Object.entries(g).map(([sec,list])=>`<div class="card"><h2 style="font-size:18px">${esc(sec)} <span class="hint">(${list.filter(v=>S.koExtra[v]).length}/${list.length})</span></h2><div class="scroll"><table><thead><tr><th>영어 이름</th><th>한글 이름</th><th></th></tr></thead><tbody>${list.map(v=>`<tr><td>${esc(v)}</td><td><input data-ko="${esc(v)}" value="${esc(S.koExtra[v]||'')}" placeholder="한글 이름" style="width:100%;min-width:160px"></td><td><a href="${esc(poedb(v))}" target="_blank" rel="noopener" style="color:var(--gold)">poedb</a></td></tr>`).join('')}</tbody></table></div></div>`).join('')||'<div class="card"><p class="hint">번역이 빠진 이름이 없어요.</p></div>';
   updateKoCnt();
 }
-function setKo(en,k){commit('번역: '+en);if(k)S.koExtra[en]=k;else delete S.koExtra[en];applyKo();indexBase();changed();updateKoCnt();}
+function setKo(en,k){commit('번역',en+' → '+(k||'(지움)'));if(k)S.koExtra[en]=k;else delete S.koExtra[en];applyKo();indexBase();changed();updateKoCnt();}
 $('#koList').addEventListener('change',e=>{const en=e.target.dataset.ko;if(en==null)return;setKo(en,e.target.value.trim());const t=e.target.closest('.card').querySelector('h2 .hint');});
 $('#koBulkBtn').onclick=()=>{const lines=$('#koBulk').value.split('\n');let n=0,bad=0;commit('번역 여러 개 적용');for(const l of lines){if(!l.trim())continue;const m=l.split(/\s*(?:=|\t)\s*/);if(m.length<2||!m[0].trim()||!m[1].trim()){bad++;continue;}S.koExtra[m[0].trim()]=m[1].trim();n++;}applyKo();indexBase();changed();renderKo();$('#koBulk').value='';toast(`${n}개 번역을 적용했어요.`+(bad?` 형식이 안 맞는 줄 ${bad}개는 건너뛰었어요.`:''));};
 
@@ -1102,16 +1105,16 @@ $('#koBulkBtn').onclick=()=>{const lines=$('#koBulk').value.split('\n');let n=0,
 function showTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);
   if(t==='rules')renderRules();if(t==='sound')renderSounds();if(t==='view')renderView();if(t==='backup')updateOutStat();if(t==='ko')renderKo();}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t);});
-function undoTo(i){if(i<0||i>=hist.length)return;const h=hist[i];const n=hist.length-i;S=JSON.parse(h.s);hist.splice(i);commit.basePending=null;commit.pending=false;S.koExtra=S.koExtra||{};S.mv=S.mv||{};applyKo();if(P)indexBase();updateKoCnt();if(panelItem)showItemPanel(panelItem);$('#undoBtn').disabled=!hist.length;save();renderGround();showTab(tab);renderLog();toast(n>1?`${n}개 작업을 되돌렸어요.`:`되돌렸어요: ${h.l}`);}
+function undoTo(i){if(i<0||i>=hist.length)return;const h=hist[i];const n=hist.length-i;S=JSON.parse(h.s);hist.splice(i);commit.basePending=null;commit.pending=false;S.koExtra=S.koExtra||{};S.mv=S.mv||{};applyKo();if(P)indexBase();updateKoCnt();if(panelItem)showItemPanel(panelItem);$('#undoBtn').disabled=!hist.length;save();renderGround();showTab(tab);renderLog();toast(n>1?`${n}개 작업을 되돌렸어요.`:`되돌렸어요: ${h.l}${h.d?' ('+h.d+')':''}`);}
 $('#undoBtn').onclick=()=>undoTo(hist.length-1);
 // ---------- activity log (left) ----------
 let logOpen=(()=>{const v=LS.get('dfe-log');return v==null?innerWidth>=1100:v==='1';})();
 function ago(t){const d=Math.round((Date.now()-t)/1000);return d<10?'방금':d<60?d+'초 전':d<3600?Math.floor(d/60)+'분 전':Math.floor(d/3600)+'시간 전';}
 function renderLog(){const el=$('#log');if(!el)return;if(!hist.length){el.hidden=true;return;}el.hidden=false;el.classList.toggle('open',logOpen);
   const L=hist.map((h,i)=>({...h,i})).reverse().slice(0,8);
-  el.innerHTML=`<button class="loghead" id="logTog" aria-expanded="${logOpen}"><span>방금 한 작업</span><span class="logn">${hist.length}</span><span class="arrow" aria-hidden="true">▸</span></button>`+(logOpen?`<ol class="logl">${L.map((h,j)=>`<li><div class="logt"><span class="logl1" title="${esc(h.l)}">${esc(h.l)}</span><span class="loga">${ago(h.t)}</span></div><button class="sm" data-undo="${h.i}" title="${j?`이 작업과 그 뒤 작업 ${j}개를 함께 되돌려요`:'이 작업을 되돌려요'}">${j?'여기까지':'되돌리기'}</button></li>`).join('')}</ol>${hist.length>8?`<p class="loga" style="margin:6px 12px 8px">이전 작업 ${hist.length-8}개 더 있음</p>`:''}`:'');}
+  el.innerHTML=`<button class="loghead" id="logTog" aria-expanded="${logOpen}"><span>방금 한 작업</span><span class="logn">${hist.length}</span><span class="arrow" aria-hidden="true">▸</span></button>`+(logOpen?`<ol class="logl">${L.map((h,j)=>`<li><div class="logt"><div class="logh"><span class="logl1">${esc(h.l)}</span><span class="loga">${ago(h.t)}</span></div>${h.d?`<span class="logd" title="${esc(h.d)}">${esc(h.d)}</span>`:''}</div><button class="sm" data-undo="${h.i}" title="${j?`이 작업과 그 뒤 작업 ${j}개를 함께 되돌려요`:'이 작업을 되돌려요'}">${j?'여기까지':'되돌리기'}</button></li>`).join('')}</ol>${hist.length>8?`<p class="loga" style="margin:6px 12px 8px">이전 작업 ${hist.length-8}개 더 있음</p>`:''}`:'');}
 document.addEventListener('click',e=>{if(e.target.closest('#logTog')){logOpen=!logOpen;LS.set('dfe-log',logOpen?'1':'0');renderLog();return;}const u=e.target.closest('[data-undo]');if(u)undoTo(+u.dataset.undo);});
-setInterval(()=>{if(logOpen&&hist.length)document.querySelectorAll('#log .loga').forEach((x,j)=>{const h=hist[hist.length-1-j];if(h)x.textContent=ago(h.t);});},30000);
+setInterval(()=>{if(logOpen&&hist.length)document.querySelectorAll('#log .logl .loga').forEach((x,j)=>{const h=hist[hist.length-1-j];if(h)x.textContent=ago(h.t);});},30000);
 
 
 // ---------- load ----------
@@ -1133,7 +1136,7 @@ function loadText(text,name,fromStorage){
   indexBase();indexClassBases();computeOrig();$('#gsWrap').hidden=false;save();renderGround();showTab(tab);updateKoCnt();
 }
 function normalizeRules(){let n=0;for(const r of S.rules){const nb=r.base.map(toEn);n+=nb.filter((v,i)=>v!==r.base[i]).length;r.base=nb;}return n;}
-function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{commit('필터 열기: '+f.name);loadText(String(rd.result).replace(/^﻿/,''),f.name,false);};rd.readAsText(f,'utf-8');}
+function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{commit('필터 열기',f.name);loadText(String(rd.result).replace(/^﻿/,''),f.name,false);};rd.readAsText(f,'utf-8');}
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const eb=$('#emptyBox');document.addEventListener('dragover',e=>{e.preventDefault();eb.classList.add('over');});document.addEventListener('dragleave',()=>eb.classList.remove('over'));
 document.addEventListener('drop',e=>{e.preventDefault();eb.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&/\.json$/i.test(f.name))readJson(f);else readFile(f);});

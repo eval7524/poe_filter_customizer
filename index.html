@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>POE 한글 필터 편집기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1915'/%3E%3Cpath d='M16 5l9 6v10l-9 6-9-6V11z' fill='none' stroke='%23d8c29a' stroke-width='2.5'/%3E%3C/svg%3E">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
@@ -1460,14 +1461,15 @@ async function listGameFilters(){
   if(hasFs()){let dir=poeDir||await findPoeDir();if(!dir)throw new Error('ENOENT');poeDir=dir;LS.set('dfe-poedir',dir);
     for(const e of await DESK.fs.readdir(dir))if(e.isFile&&/\.filter$/i.test(e.name))out.push({name:e.name,label:e.name,read:()=>DESK.fs.readFile(joinPath(dir,e.name),'utf8')});
     const od=joinPath(dir,'OnlineFilters');if(await DESK.fs.exists(od))for(const e of await DESK.fs.readdir(od))if(e.isFile){const p2=joinPath(od,e.name);const t=await DESK.fs.readFile(p2,'utf8').catch(()=>'');if(/^#Online Item Filter/.test(t))out.push({name:e.name,label:head(t)||e.name,online:true,read:async()=>t});}
-  }else{if(!(await ensureDir()))return null;
-    for await (const [n,h] of DIRH.entries()){if(h.kind==='file'&&/\.filter$/i.test(n))out.push({name:n,label:n,read:async()=>(await h.getFile()).text()});
-      if(h.kind==='directory'&&n==='OnlineFilters'){const jobs=[];for await (const [n2,h2] of h.entries()){if(h2.kind!=='file')continue;
-        // only the first few KB are needed for the name; read the whole file when it's picked
-        jobs.push((async()=>{try{const f=await h2.getFile();const key=f.size+':'+f.lastModified;const c=OLC[n2];let label;
-          if(c&&c.k===key)label=c.l;else{const t=await f.slice(0,4096).text();if(!/^\uFEFF?#Online Item Filter/.test(t)){OLC[n2]={k:key,l:null};return;}label=head(t)||n2;OLC[n2]={k:key,l:label};}
-          if(label)out.push({name:n2,label,online:true,read:async()=>(await h2.getFile()).text()});}catch(e){}})());}
-        await Promise.all(jobs);LS.set('dfe-olabels',JSON.stringify(OLC));}}}
+  }else{const T=listGameFilters.t={};let t=performance.now();if(!(await ensureDir()))return null;T.perm=performance.now()-t;t=performance.now();
+    let od=null;for await (const [n,h] of DIRH.entries()){if(h.kind==='file'&&/\.filter$/i.test(n))out.push({name:n,label:n,read:async()=>(await h.getFile()).text()});else if(h.kind==='directory'&&n==='OnlineFilters')od=h;}
+    T.dir=performance.now()-t;t=performance.now();
+    if(od){const ents=[];for await (const [n2,h2] of od.entries())if(h2.kind==='file')ents.push([n2,h2]);T.olist=performance.now()-t;t=performance.now();
+      // a known online filter id keeps its name, so the file isn't opened at all (opening is slow on OneDrive); new ones: first 4KB only
+      await Promise.all(ents.map(async([n2,h2])=>{try{const c=OLC[n2];let label;
+        if(c&&'l' in c)label=c.l;else{const f=await h2.getFile();const tx=await f.slice(0,4096).text();label=/^\uFEFF?#Online Item Filter/.test(tx)?(head(tx)||n2):null;OLC[n2]={l:label};}
+        if(label)out.push({name:n2,label,online:true,read:async()=>(await h2.getFile()).text()});}catch(e){}}));
+      T.online=performance.now()-t;LS.set('dfe-olabels',JSON.stringify(OLC));}}
   return out.sort((a,b)=>((a.online?1:0)-(b.online?1:0))||a.label.localeCompare(b.label));
 }
 let GL=[];
@@ -1486,7 +1488,7 @@ async function showGameList(target){const box=(target&&target.nodeType)?target:$
   glBusy(true,box);const t0=performance.now();
   try{const L=await listGameFilters();if(!L)return;GL=L;box.hidden=false;glRender(box,L,false);
     if(!hasFs()&&DIRH)LS.set('dfe-glcache',JSON.stringify({dir:DIRH.name,items:L.map(f=>({name:f.name,label:f.label,online:!!f.online}))}));
-    console.info('[편집기] 게임 폴더 목록',Math.round(performance.now()-t0)+'ms',L.length+'개');}
+    {const T=listGameFilters.t||{};const r=x=>Math.round(x||0)+'ms';console.info('[편집기] 게임 폴더 목록',Math.round(performance.now()-t0)+'ms',L.length+'개',`(권한 확인 ${r(T.perm)} · 게임 폴더 목록 ${r(T.dir)} · OnlineFilters 목록 ${r(T.olist)} · 온라인 필터 이름 ${r(T.online)})`);}}
   catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');if(c)glRender(box,c,false);}
   finally{showGameList.run=false;glBusy(false,box);}}
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));

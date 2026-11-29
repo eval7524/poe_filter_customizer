@@ -1459,15 +1459,19 @@ async function listGameFilters(){
     const od=joinPath(dir,'OnlineFilters');if(await DESK.fs.exists(od))for(const e of await DESK.fs.readdir(od))if(e.isFile){const p2=joinPath(od,e.name);const t=await DESK.fs.readFile(p2,'utf8').catch(()=>'');if(/^#Online Item Filter/.test(t))out.push({name:e.name,label:head(t)||e.name,online:true,read:async()=>t});}
   }else{if(!(await ensureDir()))return null;
     for await (const [n,h] of DIRH.entries()){if(h.kind==='file'&&/\.filter$/i.test(n))out.push({name:n,label:n,read:async()=>(await h.getFile()).text()});
-      if(h.kind==='directory'&&n==='OnlineFilters')for await (const [n2,h2] of h.entries()){if(h2.kind!=='file')continue;const t=await (await h2.getFile()).text();if(/^#Online Item Filter/.test(t))out.push({name:n2,label:head(t)||n2,online:true,read:async()=>t});}}}
+      if(h.kind==='directory'&&n==='OnlineFilters'){const jobs=[];for await (const [n2,h2] of h.entries()){if(h2.kind!=='file')continue;
+        // only the first few KB are needed for the name; read the whole file when it's picked
+        jobs.push((async()=>{try{const f=await h2.getFile();const t=await f.slice(0,4096).text();if(/^\uFEFF?#Online Item Filter/.test(t))out.push({name:n2,label:head(t)||n2,online:true,read:async()=>(await h2.getFile()).text()});}catch(e){}})());}
+        await Promise.all(jobs);}}}
   return out.sort((a,b)=>((a.online?1:0)-(b.online?1:0))||a.label.localeCompare(b.label));
 }
 let GL=[];
 function gameDirName(){return hasFs()?(poeDir||''):(DIRH?DIRH.name:'');}
-let GLBOX=null;async function showGameList(target){try{const L=await listGameFilters();if(!L)return;GL=L;const box=(target&&target.nodeType)?target:(GLBOX&&!GLBOX.hidden?GLBOX:$('#gameList'));GLBOX=box;box.hidden=false;
+let GLBOX=null;async function showGameList(target){const tb=(target&&target.nodeType)?target:$('#gameList');const busy=document.createElement('p');busy.className='hint glbusy';busy.textContent='게임 폴더를 읽는 중이에요…';if(DIRH||hasFs()){tb.hidden=false;if(tb===OMENU)tb.appendChild(busy);else{tb.innerHTML='';tb.appendChild(busy);}}
+  try{const L=await listGameFilters();busy.remove();if(!L)return;GL=L;const box=(target&&target.nodeType)?target:(GLBOX&&!GLBOX.hidden?GLBOX:$('#gameList'));GLBOX=box;box.hidden=false;
   const dn=gameDirName();const head=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="hint" style="text-align:left">연결된 폴더: <b>${esc(dn||'없음')}</b></span><button class="sm" data-gchg>다른 폴더로 바꾸기</button></div>`;
   box.innerHTML=head+(L.length?`<div class="mh" style="text-align:left">필터를 골라 주세요</div>`+L.map((f,i)=>`${(i===0||!!L[i-1].online!==!!f.online)?`<div class="hint" style="text-align:left;margin:8px 4px 2px;font-size:13px">${f.online?'온라인 필터 (OnlineFilters 폴더)':'.filter 파일'}</div>`:''}<button data-gf="${i}"><span>${esc(f.label)}</span><small class="hint">${f.online?'온라인 필터':'.filter 파일'}</small></button>`).join(''):'<p class="hint">이 폴더에는 필터가 없어요. 문서 → My Games → <b>Path of Exile</b> 폴더가 맞는지 확인하고, 아니면 위 "다른 폴더로 바꾸기"를 눌러 주세요.</p>');}
-  catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');}}
+  catch(e){busy.remove();toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');}}
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));
 const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.contains(e.target);if(await ensureDir()){$('#loadErr').hidden=true;toast(`"${DIRH.name}" 폴더 권한을 받았어요.`);if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}return;}
   if(!e.target.closest('[data-gchg]'))return;

@@ -80,6 +80,17 @@ th{color:var(--dim);font-weight:500}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;align-items:center}
+details.sec{margin-top:10px;border:1px solid var(--edge2);border-radius:8px;overflow:hidden}
+details.sec>summary.sh{list-style:none;gap:8px;padding:8px 12px;background:#17140f;color:var(--ink);font-size:15px;min-height:44px}
+details.sec>summary.sh::-webkit-details-marker{display:none}
+details.sec>summary.sh:hover{background:#1f1a13}
+details.sec[open]>summary.sh{border-bottom:1px solid var(--edge2);background:#1d1912}
+details.sec .chev{display:inline-block;width:14px;font-style:normal;color:var(--gold);font-size:18px;line-height:1;transition:transform .15s}
+details.sec[open] .chev{transform:rotate(90deg)}
+details.sec .st{color:var(--gold);font-weight:600}
+details.sec .spill{font-size:12px;padding:2px 8px;border-radius:10px;background:#3a2f17;color:#f0c56a}
+details.sec .ssum{margin-left:auto;font-size:13px;color:var(--dim);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+details.sec>.sb{padding:10px 12px 12px}
 .pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0e0c0a;border:1px solid var(--edge2);border-radius:4px;padding:5px;min-height:44px;cursor:text}
 .pick:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 .pick input{border:0;background:none;flex:1;min-width:140px;min-height:34px;padding:4px 6px}
@@ -891,6 +902,18 @@ function readConds(card){
   return L;
 }
 function condCount(r){return r.cond.filter(c=>c.trim()).length;}
+function condSum(r){const f=parseConds(r.cond);const a=[];if(f.rar&&f.rar.length)a.push(f.rar.map(v=>(RAR_KO.find(x=>x[0]===v)||[,v])[1]).join('·'));
+  for(const [k,x] of Object.entries(f.num)){const lab=(NUMC.find(c=>c[0]===k)||[,k])[1];const op=(OPS.find(o=>o[0]===x.op)||[,x.op])[1];a.push(x.op==='=='?`${lab} ${x.n}`:`${lab} ${x.n} ${op}`);}
+  for(const [k,v] of Object.entries(f.bool)){const b=BOOLC.find(c=>c[0]===k);a.push(b?(v==='True'?b[1]:b[2]):k);}
+  if(f.rest.length)a.push(`직접 입력 ${f.rest.length}개`);return a.length>3?a.slice(0,3).join(' · ')+` 외 ${a.length-3}`:a.join(' · ');}
+function stySum(st){st=st||{};const a=[];
+  if(st.sound)a.push('소리 '+(st.sound.file?String(st.sound.file).replace(/^.*[\\/]/,'').replace(/\.(mp3|wav|ogg)$/i,''):'#'+st.sound.id));
+  if(st.icon)a.push(`미니맵 ${COL_KO[st.icon.color]||''} ${SHP_KO[st.icon.shape]||''}`.trim());if(st.effect)a.push(`빛기둥 ${COL_KO[st.effect.color]||st.effect.color}`);
+  if(st.size)a.push(`크기 ${st.size}`);const cs=[st.text&&'글자',st.border&&'테두리',st.bg&&'배경'].filter(Boolean);if(cs.length)a.push(cs.join('·')+' 색');
+  return a.length?(a.length>4?a.slice(0,4).join(' · ')+` 외 ${a.length-4}`:a.join(' · ')):'기본 필터 모양 그대로';}
+function secHead(k,r){if(k==='cond'){const n=condCount(r);return `<i class="chev" aria-hidden="true">›</i><span class="st">조건 더 걸기</span>${n?`<span class="spill">${n}개 사용 중</span>`:''}<span class="ssum">${esc(n?condSum(r):'추가 조건 없음')}</span>`;}
+  return `<i class="chev" aria-hidden="true">›</i><span class="st">모양 · 사운드</span><span class="ssum">${esc(stySum(r.style))}</span>`;}
+function refreshSecs(card,r){card.querySelectorAll('.rbody details.sec').forEach(d=>{const sm=d.querySelector(':scope>summary');if(sm)sm.innerHTML=secHead(d.dataset.sec,r);});}
 
 // ---------- my rules ----------
 function chips(kind,vals){return vals.map((v,j)=>`<span class="chip" title="${esc(v)}">${esc(kind==='cls'?clsKo(v):ko(v))}<button class="x" data-rm="${kind}" data-j="${j}" aria-label="${esc(kind==='cls'?clsKo(v):ko(v))} 빼기">×</button></span>`).join('');}
@@ -947,9 +970,9 @@ function cardHtml(r,i){const open=openRules.has(r.id);const cls=r.cls.split('\n'
     <div class="f"><label>아이템 이름 · 비우면 전부</label><div class="pick">${chips('base',r.base)}<input data-pick="base" placeholder="${r.base.length?'더 추가':'검색: 칼란드라, 신성한 오브…'}" autocomplete="off"></div>
      <label class="chk"><input type="checkbox" data-k="partial" ${r.baseExact?'':'checked'}> 이름 일부만 맞아도 포함 (예: "Essence of"로 모든 에센스)</label></div>
    </div>
-   <details ${condCount(r)?'open':''} style="margin-top:10px"><summary>조건 더 걸기${condCount(r)?` (${condCount(r)}개 사용 중)`:''}</summary>${condEditor(r)}</details>
+   <details class="sec" data-sec="cond" ${condCount(r)?'open':''}><summary class="sh">${secHead('cond',r)}</summary><div class="sb">${condEditor(r)}</div></details>
    <div class="ws">${warnHtml(W)}</div>${confDetail(i)}
-   <details ${r.action==='Show'?'open':''} style="margin-top:10px"><summary>모양·사운드</summary><div class="sty">${styleEditor(r.style)}</div></details>
+   <details class="sec" data-sec="sty" ${r.action==='Show'?'open':''}><summary class="sh">${secHead('sty',r)}</summary><div class="sb"><div class="sty">${styleEditor(r.style)}</div></div></details>
    </div>
   </div>`;}
 function renderRules(){
@@ -1040,7 +1063,7 @@ $('#rules').addEventListener('input',e=>{const card=e.target.closest('.card[data
   card.querySelector('.rbody .drop').outerHTML=dropHtml(r.style,ruleTitle(r),r.action==='Hide','',ruleRarity(r),r.base[0]);
   card.querySelector('.ws').innerHTML=warnHtml(warnings(r));}
   if(!e.target.closest('.rhead'))refreshHead(card,r);{const b4=JSON.stringify(CONF);CONF=ruleConflicts();if(JSON.stringify(CONF)!==b4){[...document.querySelectorAll('#rules .card[data-i]')].forEach(c=>{if(c!==card)refreshHead(c,S.rules[+c.dataset.i]);});refreshHead(card,r);}requestAnimationFrame(drawConflicts);}
-  const sm=card.querySelector('.rbody details>summary');if(sm){const n=condCount(r);sm.textContent='조건 더 걸기'+(n?` (${n}개 사용 중)`:'');}
+  refreshSecs(card,r);
   card.classList.toggle('off',!r.on);changed();});
 document.addEventListener('input',e=>{if(e.target.matches('[data-s="size"]'))e.target.dataset.had='1';},true);
 

@@ -1383,7 +1383,7 @@ document.addEventListener('click',e=>{if(e.target.id==='loadErrX')$('#loadErr').
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const OMENU=document.createElement('div');OMENU.className='menu';OMENU.hidden=true;OMENU.setAttribute('role','menu');document.body.appendChild(OMENU);
 function openOpenMenu(btn){if(!OMENU.hidden){OMENU.hidden=true;return;}
-  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>'+(gameDirName()?(!hasFs()&&/prompt|denied|gone/.test(dirState)?`<button role="menuitem" data-gperm><span>폴더 권한 다시 켜기</span><small class="hint">${esc(gameDirName())} · 권한 꺼짐</small></button>`:'')+`<button role="menuitem" data-gchg><span>게임 폴더 바꾸기</span><small class="hint">지금: ${esc(gameDirName())}</small></button>`:''):'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}`;
+  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>'+(gameDirName()?(!hasFs()&&/prompt|denied|gone/.test(dirState)?`<button role="menuitem" data-gperm><span>크롬에 폴더 권한 요청하기</span><small class="hint">${esc(gameDirName())} · 권한 꺼짐</small></button>`:'')+`<button role="menuitem" data-gchg><span>게임 폴더 바꾸기</span><small class="hint">지금: ${esc(gameDirName())}</small></button>`:''):'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}`;
   const rc=btn.getBoundingClientRect();OMENU.hidden=false;OMENU.style.top=(rc.bottom+scrollY+4)+'px';OMENU.style.left=Math.max(8,Math.min(rc.left+scrollX,scrollX+innerWidth-OMENU.offsetWidth-8))+'px';}
 $('#openBtn').onclick=()=>openOpenMenu($('#openBtn'));$('#openBtn2').onclick=()=>openOpenMenu($('#openBtn2'));
 OMENU.addEventListener('click',e=>{if(e.target.closest('label'))setTimeout(()=>OMENU.hidden=true,0);else if(e.target.closest('[data-om="game"]'))showGameList(OMENU);});
@@ -1446,7 +1446,7 @@ let GLBOX=null;async function showGameList(target){try{const L=await listGameFil
   box.innerHTML=head+(L.length?`<div class="mh" style="text-align:left">필터를 골라 주세요</div>`+L.map((f,i)=>`<button data-gf="${i}"><span>${esc(f.label)}</span><small class="hint">${f.online?'온라인 필터':'.filter 파일'}</small></button>`).join(''):'<p class="hint">이 폴더에는 필터가 없어요. 문서 → My Games → <b>Path of Exile</b> 폴더가 맞는지 확인하고, 아니면 위 "다른 폴더로 바꾸기"를 눌러 주세요.</p>');}
   catch(e){toast(/EPERM/.test(String(e&&e.message))?'폴더를 읽을 권한이 없어요. "다른 폴더로 바꾸기"로 다시 연결해 주세요.':'게임 폴더를 찾지 못했어요.');}}
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));
-const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.contains(e.target);if(await ensureDir()){toast(`"${DIRH.name}" 폴더 권한을 다시 켰어요.`);if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}return;}
+const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.contains(e.target);if(await ensureDir()){$('#loadErr').hidden=true;toast(`"${DIRH.name}" 폴더 권한을 받았어요.`);if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}return;}
   if(!e.target.closest('[data-gchg]'))return;
   if(hasFs()){if(P)showTab('backup');toast('"내보내기·백업" 탭의 Path of Exile 폴더 칸에서 경로를 바꿀 수 있어요.');return;}
   const inMenu=OMENU.contains(e.target);if(await pickDir()){if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}};
@@ -1458,7 +1458,7 @@ $('#trySample').onclick=async()=>{const b=$('#trySample');b.disabled=true;b.text
   b.disabled=false;b.textContent='예시 필터로 둘러보기';};
 function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;$('#onlinePick').disabled=!can;$('#onlineNote').hidden=can;
   const dn=gameDirName();const gl=$('#gameDirLine');gl.hidden=!(can&&dn);const off=!hasFs()&&(dirState==='prompt'||dirState==='denied'||dirState==='gone');
-  if(can&&dn)gl.innerHTML=`연결된 폴더: <b>${esc(dn)}</b>${off?` <span style="color:var(--warn)">(권한 꺼짐)</span> <button class="sm pri" data-gperm>권한 다시 켜기</button>`:''} <button class="sm" data-gchg>다른 폴더로 바꾸기</button>`;}
+  if(can&&dn)gl.innerHTML=`연결된 폴더: <b>${esc(dn)}</b>${off?` <span style="color:var(--warn)">(권한 꺼짐)</span> <button class="sm pri" data-gperm>크롬에 권한 요청하기</button>`:''} <button class="sm" data-gchg>다른 폴더로 바꾸기</button>`;}
 
 // ---------- first-use tour ----------
 const TOUR=[
@@ -1573,9 +1573,10 @@ async function checkDirState(){if(!DIRH){dirState='';return dirState;}try{dirSta
 async function ensureDir(){if(!DIRH)return pickDir();
   if(await dirPerm(DIRH)){dirState='granted';renderStart();return true;}
   await checkDirState();renderStart();
-  toast(`"${DIRH.name}" 폴더 권한이 꺼져 있어요. 폴더를 다시 골라 주시면 권한이 다시 켜져요.`);
-  const ok=await pickDir(true);if(!ok){renderStart();}return ok;}
-async function pickDir(quiet){try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});dirState='granted';renderDesk();renderStart();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(e&&e.name==='SecurityError')toast('폴더 권한이 꺼져 있어요. "권한 다시 켜기" 버튼을 눌러 주세요.');else if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');renderStart();return false;}}
+  // Chrome did not grant it (site setting set to block, or the prompt was declined): try picking the folder again
+  const ok=await pickDir(true);if(!ok&&pickDir.blocked)showPermGuide();renderStart();return ok;}
+function showPermGuide(){const box=$('#loadErr');box.innerHTML=`<b>크롬이 이 사이트의 폴더 접근을 막고 있어요.</b> <span>사이트 설정에서 "파일 수정"이 <b>차단</b>으로 돼 있으면 크롬이 권한 요청 창을 띄우지 않아요. 이렇게 풀어 주세요: 주소창 왼쪽 <b>사이트 정보 아이콘</b> → <b>사이트 설정</b> → <b>파일 수정</b>을 <b>"확인(기본값)"</b>이나 <b>"허용"</b>으로 바꾼 다음, 이 페이지를 새로고침하고 "크롬에 권한 요청하기"를 다시 누르세요.</span><button class="sm" id="loadErrX" aria-label="닫기">닫기</button>`;box.hidden=false;try{box.scrollIntoView({block:'nearest'});}catch(e){}}
+async function pickDir(quiet){pickDir.blocked=false;try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});dirState='granted';renderDesk();renderStart();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){pickDir.blocked=true;if(!quiet)showPermGuide();}else if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');renderStart();return false;}}
 async function dirSave(fname,mode){
   if(!(await ensureDir()))return;
   try{let existed=true;try{await DIRH.getFileHandle(fname);}catch(e){existed=false;}

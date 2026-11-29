@@ -199,6 +199,8 @@ details summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;al
 .card.rule.rdragging{opacity:.45}
 .card.rule.drop-before{box-shadow:0 -3px 0 0 var(--gold)}
 .card.rule.drop-after{box-shadow:0 3px 0 0 var(--gold)}
+.ichip.mine{border-style:dashed;border-color:#8a7a5a}
+.mymark{margin-left:6px;font-size:11px;padding:0 6px;border-radius:8px;background:#3a2e20;color:var(--gold);font-weight:700}
 footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 @media(prefers-reduced-motion:no-preference){.drop{animation:fall .35s ease-out both}@keyframes fall{from{transform:translateY(-14px);opacity:0}}}
 @media(max-width:600px){.gitems{gap:28px 14px;padding-top:48px}.list .item{grid-template-columns:1fr}td,th{font-size:13px;padding:6px 4px}}
@@ -958,7 +960,7 @@ function tierCard(s,hl){
   const {action,st}=tierStyle(s);const hidden=action==='Hide';const e=EFF.get(s.key);const vals=e?e.vals:null;
   const sample=vals&&vals.length?ko(vals[0]):(describe(s)||tierName(s));const ov=S.ov[s.key];
   const lim=expanded.has(s.key)?1e9:48;const shown=vals?vals.slice(0,lim):[];if(hl&&vals&&vals.includes(hl)&&!shown.includes(hl))shown.push(hl);const has=hl&&vals&&vals.includes(hl);
-  const chipsH=vals?(vals.length?`<div class="chips">${shown.map(v=>`<span class="ichip${S.mv[v]===s.key?' moved':''}${v===hl?' found':''}" draggable="true" tabindex="0" role="button" data-base="${esc(v)}" data-from="${esc(s.key)}" title="${esc(v)}">${esc(ko(v))}</span>`).join('')}${vals.length>lim?`<button class="sm" data-more="${esc(s.key)}">전부 보기 (${vals.length})</button>`:''}</div>`:'<p class="hint" style="margin:0">아이템이 모두 다른 티어로 옮겨져서 이 티어는 필터에서 빠져요.</p>')
+  const chipsH=vals?(vals.length?`<div class="chips">${shown.map(v=>{const ak=autoKindOf(v);return `<span class="ichip${S.mv[v]===s.key?' moved':''}${v===hl?' found':''}${ak?' mine':''}" draggable="true" tabindex="0" role="button" data-base="${esc(v)}" data-from="${esc(s.key)}" title="${esc(v)}${ak?' · 내 규칙: '+AUTO[ak].label:''}">${esc(ko(v))}${ak?`<span class="mymark">${ak==='Show'?'★':ak==='Hide1'?'1개 숨김':'숨김'}</span>`:''}</span>`;}).join('')}${vals.length>lim?`<button class="sm" data-more="${esc(s.key)}">전부 보기 (${vals.length})</button>`:''}</div>`:'<p class="hint" style="margin:0">아이템이 모두 다른 티어로 옮겨져서 이 티어는 필터에서 빠져요.</p>')
     :`<p class="hint" style="margin:0">이름 목록 없이 조건으로 거르는 티어예요${describe(s)?': '+esc(describe(s)):''}.</p>`;
   return `<div class="tier${hidden?' hid':''}${openKey===s.key?' open':''}${has?' has-found':''}" data-key="${esc(s.key)}" data-type="${esc(s.type)}" data-list="${vals?1:0}">
    <div class="thead" tabindex="0" role="button" aria-expanded="${openKey===s.key}" aria-label="${esc(tierName(s))} 모양·사운드 ${openKey===s.key?'접기':'펼치기'}"><div class="row" style="gap:14px"><span class="arrow" aria-hidden="true">▸</span>${dropHtml(st,sample,hidden,'',rarOf(s),vals&&vals[0])}<div><div class="tname">${esc(tierName(s))} ${hidden?'<span class="badge hide">숨김</span>':''}${ov?' <span class="badge mod">바꿈</span>':''}</div><div class="tdesc">${esc(describe(s))}${vals?` · ${vals.length}개`:''}</div></div></div>
@@ -997,13 +999,13 @@ function openMenu(anchor,base,fromKey){
   const F=blockByKey(fromKey);const tiers=P.segs.filter(s=>s.kind==='block'&&!s.custom&&s.type===F.type&&EFF.has(s.key));
   menuFor={base};
   MENU.innerHTML=`<div class="mh">${esc(ko(base))} 옮기기 (${esc(typeKo(F.type))})</div>`+tiers.map(s=>{const {action,st}=tierStyle(s);return `<button data-to="${esc(s.key)}" class="${s.key===fromKey?'cur':''}"><span>${esc(tierName(s))}${s.key===fromKey?' (지금)':''}</span>${labelHtml({...st,size:Math.min(st.size||32,32)},ko(base),action==='Hide',rarOf(s))}</button>`;}).join('')
-   +`<div class="mh">내 규칙으로</div><button data-my="Hide"><span>항상 숨기기</span></button><button data-my="Show"><span>항상 강조하기</span></button><button data-info><span>자세히 보기</span></button>`;
+   +`<div class="mh">내 규칙으로 (기본 필터는 그대로)</div>${stackable(base)?`<button data-my="Hide1"${autoKindOf(base)==='Hide1'?' class="cur"':''}><span>1개짜리만 숨기기</span><small class="hint">2개 이상이면 보여요</small></button>`:''}<button data-my="Hide"${autoKindOf(base)==='Hide'?' class="cur"':''}><span>항상 숨기기</span></button><button data-my="Show"${autoKindOf(base)==='Show'?' class="cur"':''}><span>항상 강조하기</span></button>${autoKindOf(base)?`<button data-myrm><span>내 규칙에서 빼기</span></button>`:''}<button data-info><span>자세히 보기</span></button>`;
   const rc=anchor.getBoundingClientRect();MENU.hidden=false;MENU.style.left=Math.max(8,Math.min(rc.left+scrollX,scrollX+innerWidth-MENU.offsetWidth-8))+'px';MENU.style.top=(rc.bottom+scrollY+4)+'px';
   const f=MENU.querySelector('button');if(f)f.focus();
 }
 function closeMenu(){MENU.hidden=true;menuFor=null;}
 MENU.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!menuFor)return;const base=menuFor.base;closeMenu();
-  if(b.dataset.to)moveItem(base,b.dataset.to);else if(b.dataset.my)addToAuto(base,b.dataset.my);else if('info' in b.dataset)showItemPanel(base,true);});
+  if(b.dataset.to)moveItem(base,b.dataset.to);else if(b.dataset.my)addToAuto(base,b.dataset.my);else if('myrm' in b.dataset)removeFromAuto(base);else if('info' in b.dataset)showItemPanel(base,true);});
 document.addEventListener('mousedown',e=>{if(!MENU.hidden&&!MENU.contains(e.target)&&!e.target.closest('.ichip'))closeMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!MENU.hidden)closeMenu();});
 onTiers('click',e=>{
@@ -1029,15 +1031,20 @@ onTiers('input',e=>{const card=e.target.closest('.tier');if(!card||!e.target.clo
   const e2=EFF.get(k);card.querySelector('.drop').outerHTML=dropHtml(ns,e2&&e2.vals.length?ko(e2.vals[0]):(describe(blk)||tierName(blk)),(ov.action||blk.action)==='Hide','',rarOf(blk),e2&&e2.vals[0]);changed();});
 
 // ---------- auto rules from search ----------
+const AUTO={Hide:{label:'항상 숨기기',note:'검색에서 숨긴 아이템',action:'Hide'},Hide1:{label:'1개짜리만 숨기기',note:'1개짜리만 숨김',action:'Hide',cond:['StackSize == 1']},Show:{label:'항상 강조하기',note:'검색에서 강조한 아이템',action:'Show'}};
+function stackable(base){for(const s of P.segs)if(s.kind==='block'&&!s.custom){const b=s.body.find(x=>x.key==='BaseType');if(!b||!splitOp(b.rest).vals.includes(base))continue;
+  const c=s.body.find(x=>x.key==='Class');if(c&&splitOp(c.rest).vals.some(v=>/Stackable|Currency|Divination|Fragment|Ducat|Corpse|Viscera|Splinter/i.test(v)))return true;if(/^currency|^divination|^fragments|^viscera|^corpses/.test(s.type||''))return true;}return false;}
+function autoKindOf(base){const r=S.rules.find(r=>r.auto&&r.base.includes(base));return r?r.auto:null;}
 function addToAuto(base,kind){
-  commit(kind==='Hide'?'항상 숨기기':'항상 강조하기',ko(base));const other=kind==='Hide'?'Show':'Hide';
-  const o=S.rules.find(r=>r.auto===other);if(o)o.base=o.base.filter(v=>v!==base);
+  const A=AUTO[kind];commit(A.label,ko(base));
+  for(const r2 of S.rules)if(r2.auto&&r2.auto!==kind)r2.base=r2.base.filter(v=>v!==base);
   let r=S.rules.find(r=>r.auto===kind);
-  if(!r){r=makeRule(kind);r.auto=kind;r.note=kind==='Hide'?'검색에서 숨긴 아이템':'검색에서 강조한 아이템';S.rules.unshift(r);}
+  if(!r){r=makeRule(A.action);r.auto=kind;r.note=A.note;if(A.cond)r.cond=A.cond.slice();S.rules.unshift(r);}
   if(!r.base.includes(base))r.base.push(base);r.on=true;
-  changed();if(tab==='rules')renderRules();if(panelItem)showItemPanel(panelItem);
-  toast(`${ko(base)}: 내 규칙 "${r.note}"에 넣었어요.`);
+  changed();if(tab==='rules')renderRules();refreshTiers();
+  toast(`${ko(base)}: 내 규칙 "${r.note}"에 넣었어요.`+(kind==='Hide1'?' 2개 이상 쌓이면 기본 필터대로 보여요.':''));
 }
+function removeFromAuto(base){commit('내 규칙에서 빼기',ko(base));for(const r of S.rules)if(r.auto)r.base=r.base.filter(v=>v!==base);changed();if(tab==='rules')renderRules();refreshTiers();toast(`${ko(base)}: 내 규칙에서 뺐어요.`);}
 function removeFromMy(base){commit('내 규칙에서 빼기',ko(base));for(const r of S.rules)r.base=r.base.filter(v=>v!==base);changed();if(tab==='rules')renderRules();showItemPanel(base);toast('내 규칙에서 뺐어요.');}
 
 // ---------- item panel (global search) ----------
@@ -1059,7 +1066,7 @@ function showItemPanel(en,scroll){
    <div style="margin:14px 0 6px"><div class="tdesc" style="margin-bottom:8px">게임에서 이렇게 보여요 (지역 레벨 83 기준)</div>${finH}</div>
    ${locs.length?[...new Set(locs.map(x=>x.type||''))].map(t=>{const tiers=P.segs.filter(x=>x.kind==='block'&&!x.custom&&(x.type||'')===t);
      return `<div class="psec"><div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="stitle" style="font-size:17px">${esc(CATS.find(c=>c[0]===catOf(t))[1])} › ${esc(typeKo(t))}</div><button class="sm" data-goto="${esc(locs.find(x=>(x.type||'')===t).key)}">기본 필터에서 열기</button></div><p class="hint" style="margin:0 0 8px">빛나는 칩이 찾은 아이템이에요. 다른 티어로 끌어다 놓거나 눌러서 옮길 수 있어요.</p>${tiers.map(x=>tierCard(x,en)).join('')}</div>`;}).join(''):'<p class="hint">NeverSink 티어 목록에 직접 들어 있지 않은 아이템이에요. 조건 규칙에 걸려요.</p>'}
-   <div class="row" style="margin-top:14px"><button data-ip="Hide">항상 숨기기</button><button data-ip="Show">항상 강조하기</button>${mine.length?`<button data-ip="rm">내 규칙에서 빼기 (${mine.length})</button>`:''}</div>
+   <div class="row" style="margin-top:14px">${stackable(en)?'<button data-ip="Hide1">1개짜리만 숨기기</button>':''}<button data-ip="Hide">항상 숨기기</button><button data-ip="Show">항상 강조하기</button>${mine.length?`<button data-ip="rm">내 규칙에서 빼기 (${mine.length})</button>`:''}</div>
   </div>`;
   if(scroll){try{const ft=$('#itemPanel .tier.has-found')||$('#itemPanel');ft.scrollIntoView({block:ft===$('#itemPanel')?'start':'center',behavior:'smooth'});}catch(err){}}
 }

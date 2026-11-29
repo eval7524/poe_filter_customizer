@@ -275,6 +275,14 @@ body.touring .log{z-index:61}
 .card.rule.flash{outline:2px solid var(--gold);outline-offset:2px}
 .loaderr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:12px 14px;border-radius:8px;background:#3a1f1b;border:1px solid #6b3730;color:#ffcbc4;font-size:15px}
 .loaderr[hidden]{display:none}
+main.wrap{transition:opacity .18s ease}
+body.opening main.wrap{opacity:.35;pointer-events:none}
+#openPill{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:var(--panel2);border:1px solid var(--edge);color:var(--ink);font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#openPill i{width:14px;height:14px;border:2px solid var(--edge);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#app.enter{animation:appIn .32s ease-out}
+@media (prefers-reduced-motion:reduce){main.wrap{transition:none}#app.enter{animation:none}#openPill i{animation:none}}
 button.busy{opacity:.85;cursor:progress}
 button.glb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;max-width:420px}
 button.glb .glwhy{font-size:12px;line-height:1.4;white-space:normal}
@@ -307,6 +315,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <div class="gitems" id="ground"></div>
 </section>
 
+<div id="openPill" hidden role="status"><i aria-hidden="true"></i><span></span></div>
 <main class="wrap">
   <div class="loaderr" id="loadErr" hidden role="alert"></div>
   <div id="emptyBox" class="empty start" style="margin-top:22px">
@@ -1402,10 +1411,15 @@ function decodeFilter(buf){const b=new Uint8Array(buf);const td=(enc,u8)=>{try{r
   let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b);return {text:t,enc:'UTF-8'};}catch(e){}
   const k=td('euc-kr',b);if(k)return {text:k,enc:'CP949 (한글 ANSI)'};return {text:td('utf-8',b),enc:'UTF-8'};}
 function loadFailed(name,why){const box=$('#loadErr');box.innerHTML=`<b>"${esc(name)}"을(를) 열지 못했어요.</b> ${esc(why)}${P?` <span class="hint">지금 화면은 그 전에 열려 있던 ${isSample?'예시 필터':'필터'} 그대로예요.</span>`:''}<button class="sm" id="loadErrX" aria-label="닫기">닫기</button>`;box.hidden=false;box.scrollIntoView&&box.scrollIntoView({block:'nearest'});}
+// soften the switch to a newly opened filter: dim + "opening" pill, let it paint, do the heavy work, then fade the editor in
+async function openWith(label,work){const pill=$('#openPill');pill.querySelector('span').textContent=`${label} 여는 중…`;pill.hidden=false;document.body.classList.add('opening');
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));const wasApp=!$('#app').hidden;const before=P;
+  try{await work();}finally{pill.hidden=true;document.body.classList.remove('opening');
+    if(P&&P!==before){const a=$('#app');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');try{window.scrollTo({top:0,behavior:wasApp?'smooth':'auto'});}catch(e){}}}}
 function readFile(f){if(!f)return;const rd=new FileReader();rd.onerror=()=>loadFailed(f.name,'파일을 읽는 중에 문제가 생겼어요. 다시 시도해 주세요.');
   rd.onload=()=>{const {text,enc}=decodeFilter(rd.result);if(text==null){loadFailed(f.name,'글자 인코딩을 알 수 없어요.');return;}
     loadText.lastName=f.name;loadText.lastEnc=enc;if(!looksLikeFilter(text)){loadFailed(f.name,'아이템 필터 내용(Show/Hide 규칙)을 찾지 못했어요. .filter 파일이나 OnlineFilters 폴더의 파일인지 확인해 주세요.');return;}
-    clearHist();$('#loadErr').hidden=true;loadText(text,f.name,false);if(enc!=='UTF-8'&&enc!=='UTF-8 (BOM)')setTimeout(()=>toast(`${f.name}은(는) ${enc} 형식이라 변환해서 열었어요. 저장할 때는 UTF-8로 저장돼요.`),1500);};
+    openWith(f.name,()=>{clearHist();$('#loadErr').hidden=true;loadText(text,f.name,false);});if(enc!=='UTF-8'&&enc!=='UTF-8 (BOM)')setTimeout(()=>toast(`${f.name}은(는) ${enc} 형식이라 변환해서 열었어요. 저장할 때는 UTF-8로 저장돼요.`),1500);};
   rd.readAsArrayBuffer(f);}
 document.addEventListener('click',e=>{if(e.target.id==='loadErrX')$('#loadErr').hidden=true;});
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
@@ -1510,9 +1524,9 @@ const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.con
   if(hasFs()){if(P)showTab('backup');toast('"내보내기·백업" 탭의 Path of Exile 폴더 칸에서 경로를 바꿀 수 있어요.');return;}
   const inMenu=OMENU.contains(e.target);if(await pickDir()){if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}};
 $('#gameList').addEventListener('click',onGL);$('#gameDirLine').addEventListener('click',onGL);OMENU.addEventListener('click',onGL);
-const onGF=async e=>{const b=e.target.closest('[data-gf]');if(!b)return;OMENU.hidden=true;const f=GL[+b.dataset.gf];try{const t=await f.read();clearHist();loadText(String(t).replace(/^\uFEFF/,''),f.online?f.name:f.name,false);}catch(err){toast('그 파일을 읽지 못했어요.');}};$('#gameList').addEventListener('click',onGF);OMENU.addEventListener('click',onGF);
+const onGF=async e=>{const b=e.target.closest('[data-gf]');if(!b)return;OMENU.hidden=true;const f=GL[+b.dataset.gf];await openWith(f.label,async()=>{try{const t=await f.read();clearHist();loadText(String(t).replace(/^\uFEFF/,''),f.name,false);}catch(err){toast('그 파일을 읽지 못했어요.');}});};$('#gameList').addEventListener('click',onGF);OMENU.addEventListener('click',onGF);
 $('#trySample').onclick=async()=>{const b=$('#trySample');b.disabled=true;b.textContent='여는 중…';
-  try{const r=await fetch('sample.txt');if(!r.ok)throw new Error(r.status);const t=await r.text();clearHist();loadText.sample=true;loadText(t.replace(/^\uFEFF/,''),'NeverSink-3-STRICT.filter',false);}
+  try{await openWith('예시 필터',async()=>{const r=await fetch('sample.txt');if(!r.ok)throw new Error(r.status);const t=await r.text();clearHist();loadText.sample=true;loadText(t.replace(/^\uFEFF/,''),'NeverSink-3-STRICT.filter',false);});}
   catch(e){toast('예시 필터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');}
   b.disabled=false;b.textContent='예시 필터로 둘러보기';};
 function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;$('#onlinePick').disabled=!can;$('#onlineNote').hidden=can;

@@ -245,7 +245,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
     <section data-p="rules">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <p class="hint" style="margin:0">위에 있을수록 먼저 적용돼요. NeverSink 규칙보다 항상 먼저예요.</p>
-        <div class="row"><button id="rulesAll" class="sm">모두 펼치기</button><button id="addShow">+ 강조 규칙</button><button id="addHide">+ 숨김 규칙</button></div>
+        <div class="row"><button id="rulesMerge" class="sm" hidden></button><button id="rulesAll" class="sm">모두 펼치기</button><button id="addShow">+ 강조 규칙</button><button id="addHide">+ 숨김 규칙</button></div>
       </div>
       <div id="rules"></div>
     </section>
@@ -845,7 +845,7 @@ function cardHtml(r,i){const open=openRules.has(r.id);const cls=r.cls.split('\n'
 function renderRules(){
   const box=$('#rules');
   if(!S.rules.length){box.innerHTML='<div class="card"><p class="hint">내 규칙이 없어요. "+ 강조 규칙"이나 "+ 숨김 규칙"으로 만들거나, 아이템 검사 탭에서 바로 추가할 수 있어요.</p></div>';return;}
-  box.innerHTML=S.rules.map(cardHtml).join('');const ra=$('#rulesAll');if(ra)ra.textContent=S.rules.every(r=>openRules.has(r.id))?'모두 접기':'모두 펼치기';
+  box.innerHTML=S.rules.map(cardHtml).join('');{const mg=mergeGroups();const mb=$('#rulesMerge');const cnt=mg.reduce((a,x)=>a+x.length-1,0);mb.hidden=!cnt;mb.textContent=`같은 조건 규칙 합치기 (${cnt})`;mb.title='조건과 모양이 똑같고 아이템만 다른 규칙들을 하나로 합쳐요';}const ra=$('#rulesAll');if(ra)ra.textContent=S.rules.every(r=>openRules.has(r.id))?'모두 접기':'모두 펼치기';
 }
 function renderCard(i){const old=$(`#rules .card[data-i="${i}"]`);if(!old)return renderRules();const open=[...old.querySelectorAll('details')].map(d=>d.open);const t=document.createElement('div');t.innerHTML=cardHtml(S.rules[i],i);const nc=t.firstElementChild;nc.querySelectorAll('details').forEach((d,j)=>{if(open[j]!=null)d.open=open[j];});old.replaceWith(nc);}
 function warnHtml(W){return W.map(w=>`<div class="warn ${w[0]}">⚠ ${esc(w[1])}</div>`).join('');}
@@ -861,6 +861,7 @@ $('#rules').addEventListener('drop',e=>{if(rDrag==null)return;const card=e.targe
   let to=+card.dataset.i+(card.classList.contains('drop-after')?1:0);clearRDrop();if(to>from)to--;if(to===from)return;
   const r=S.rules[from];commit('규칙 순서 변경',`${ruleName(r)} ${from+1}번 → ${to+1}번`);S.rules.splice(from,1);S.rules.splice(to,0,r);renderRules();changed();toast(`${ruleName(r)}: ${to+1}번째로 옮겼어요.`);});
 $('#rules').addEventListener('dragend',()=>{rDrag=null;clearRDrop();});
+$('#rulesMerge').onclick=()=>{const before=S.rules.length;commit('같은 조건 규칙 합치기',`${mergeGroups().reduce((a,x)=>a+x.length-1,0)}개 합침`);const n=mergeSameRules();renderRules();changed();toast(`규칙 ${n}개를 합쳤어요. (${before}개 → ${S.rules.length}개)`);};
 $('#rulesAll').onclick=()=>{const all=S.rules.length&&S.rules.every(r=>openRules.has(r.id));S.rules.forEach(r=>all?openRules.delete(r.id):openRules.add(r.id));saveROpen();renderRules();};
 $('#addShow').onclick=()=>newRule('Show');$('#addHide').onclick=()=>newRule('Hide');
 $('#rules').addEventListener('click',e=>{
@@ -1032,6 +1033,12 @@ onTiers('input',e=>{const card=e.target.closest('.tier');if(!card||!e.target.clo
 
 // ---------- auto rules from search ----------
 const AUTO={Hide:{label:'항상 숨기기',note:'검색에서 숨긴 아이템',action:'Hide'},Hide1:{label:'1개짜리만 숨기기',note:'1개짜리만 숨김',action:'Hide',cond:['StackSize == 1']},Show:{label:'항상 강조하기',note:'검색에서 강조한 아이템',action:'Show'}};
+function restoreAuto(){for(const r of S.rules){if(r.auto)continue;for(const [k,A] of Object.entries(AUTO))if((r.note||'').trim()===A.note&&r.action===A.action){r.auto=k;break;}}}
+function ruleKey(r){return JSON.stringify([r.action,r.on,r.cls.split('\n').map(x=>x.trim()).filter(Boolean).sort(),r.clsExact,r.baseExact,r.cond.map(c=>c.trim().replace(/\s+/g,' ')).sort(),r.style,(r.extraStyle||[]).slice().sort(),!r.base.length]);}
+function mergeGroups(){const g=new Map();S.rules.forEach((r,i)=>{const k=ruleKey(r);if(!g.has(k))g.set(k,[]);g.get(k).push(i);});return [...g.values()].filter(x=>x.length>1);}
+function mergeSameRules(){const groups=mergeGroups();if(!groups.length)return 0;const drop=new Set();let n=0;
+  for(const idx of groups){const keep=S.rules[idx.find(i=>S.rules[i].auto)??idx[0]];for(const i of idx){const r=S.rules[i];if(r===keep)continue;for(const b of r.base)if(!keep.base.includes(b))keep.base.push(b);if(!keep.note&&r.note)keep.note=r.note;if(!keep.auto&&r.auto)keep.auto=r.auto;drop.add(r);n++;}}
+  S.rules=S.rules.filter(r=>!drop.has(r));return n;}
 function stackable(base){for(const s of P.segs)if(s.kind==='block'&&!s.custom){const b=s.body.find(x=>x.key==='BaseType');if(!b||!splitOp(b.rest).vals.includes(base))continue;
   const c=s.body.find(x=>x.key==='Class');if(c&&splitOp(c.rest).vals.some(v=>/Stackable|Currency|Divination|Fragment|Ducat|Corpse|Viscera|Splinter/i.test(v)))return true;if(/^currency|^divination|^fragments|^viscera|^corpses/.test(s.type||''))return true;}return false;}
 function autoKindOf(base){const r=S.rules.find(r=>r.auto&&r.base.includes(base));return r?r.auto:null;}
@@ -1155,7 +1162,7 @@ function loadText(text,name,fromStorage){
   fileName=name||'MyFilter.filter';
   const custom=P.segs.filter(s=>s.kind==='block'&&s.custom);
   if(!fromStorage){
-    if(custom.length){const prev=S.rules.length;S.rules=custom.map(blockToRule);const n=normalizeRules();toast(`맨 위 커스텀 블록 ${custom.length}개를 내 규칙으로 가져왔어요.`+(n?` 한글로 적힌 이름 ${n}개는 영어로 바꿔 넣었어요.`:'')+(prev?` (원래 있던 내 규칙 ${prev}개는 이 파일의 규칙으로 바뀌었어요)`:''));}
+    if(custom.length){const prev=S.rules.length;S.rules=custom.map(blockToRule);const n=normalizeRules();restoreAuto();const mg=mergeSameRules();toast(`맨 위 커스텀 블록 ${custom.length}개를 내 규칙으로 가져왔어요.`+(mg?` 조건이 같은 규칙 ${mg}개는 하나로 합쳤어요.`:'')+(n?` 한글로 적힌 이름 ${n}개는 영어로 바꿔 넣었어요.`:'')+(prev?` (원래 있던 내 규칙 ${prev}개는 이 파일의 규칙으로 바뀌었어요)`:''));}
     else if(S.rules.length)toast('NeverSink 원본을 열었어요. 저장된 내 규칙을 그대로 적용해요.');
     // drop overrides whose rule no longer exists
     const keys=new Set(P.segs.filter(s=>s.kind==='block').map(s=>s.key));for(const k of Object.keys(S.ov))if(!keys.has(k))delete S.ov[k];S.mv=S.mv||{};for(const [b2,k] of Object.entries(S.mv))if(!keys.has(k))delete S.mv[b2];
@@ -1377,12 +1384,13 @@ $('#saveDlg').addEventListener('click',e=>{if(e.target.id==='saveDlg')$('#saveDl
 $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const n=cleanName($('#saveName').value);if(!n){toast('파일 이름을 적어 주세요.');return;}$('#outName').value=n;updateZipName();$('#saveDlg').hidden=true;saveAsName(n+'.filter','as');});
 initDesk();
 $('#dlJson').onclick=()=>saveFile('poe-filter-settings.json',JSON.stringify(S,null,2));
-function readJson(f){const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!Array.isArray(o.rules)||typeof o.ov!=='object')throw new Error('형식이 달라요');commit('설정 불러오기');S={rules:o.rules,ov:o.ov||{},mv:o.mv||{},sound:Object.assign({map:{},vol:null,mute:false},o.sound||{}),koExtra:o.koExtra||{}};applyKo();if(P)indexBase();normalizeRules();updateKoCnt();changed();showTab(tab);toast('설정을 불러왔어요.');}catch(e){toast('설정 파일을 읽지 못했어요: '+e.message);}};rd.readAsText(f);}
+function readJson(f){const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!Array.isArray(o.rules)||typeof o.ov!=='object')throw new Error('형식이 달라요');commit('설정 불러오기');S={rules:o.rules.map(r=>r),ov:o.ov||{},mv:o.mv||{},sound:Object.assign({map:{},vol:null,mute:false},o.sound||{}),koExtra:o.koExtra||{}};applyKo();if(P)indexBase();normalizeRules();updateKoCnt();changed();showTab(tab);toast('설정을 불러왔어요.');}catch(e){toast('설정 파일을 읽지 못했어요: '+e.message);}};rd.readAsText(f);}
 $('#jsonIn').onchange=e=>{if(e.target.files[0])readJson(e.target.files[0]);e.target.value='';};
 let resetArm=0;$('#resetAll').onclick=()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#resetAll').textContent='한 번 더 누르면 지워요';setTimeout(()=>$('#resetAll').textContent='설정 전부 지우기',4000);return;}commit('설정 전부 지우기');S={rules:[],ov:{},mv:{},sound:{map:{},vol:null,mute:false},koExtra:S.koExtra||{}};changed();showTab(tab);$('#resetAll').textContent='설정 전부 지우기';toast('지웠어요. 되돌리기로 복구할 수 있어요.');};
 
 // ---------- boot ----------
 try{const st=LS.get('dfe-state');if(st){const o=JSON.parse(st);if(o&&Array.isArray(o.rules))S=Object.assign(S,o);S.sound=Object.assign({map:{},vol:null,mute:false},S.sound||{});S.mv=S.mv||{};}}catch(e){}
+try{restoreAuto();mergeSameRules();}catch(e){}
 SDB.all().then(all=>{for(const [n,b] of Object.entries(all))addSound(n,b);if(tab==='sound')renderSounds();}).catch(()=>{sndPersist=false;});
 renderGround();
 fetch('ko.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{KOBASE=m||{};S.koExtra=S.koExtra||{};applyKo();normalizeRules();

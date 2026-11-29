@@ -302,6 +302,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
     </div>
     <div class="row" style="justify-content:center;margin-top:18px">
       <button id="pickFromGame" hidden>게임 폴더에서 한 번에 고르기</button>
+      <span class="hint" id="gameDirLine" hidden></span>
     </div>
     <div class="trybox"><span>필터를 올리기 전에 먼저 써 보고 싶다면</span><button id="trySample">예시 필터로 둘러보기</button><small class="hint">NeverSink 3-STRICT 기본 필터가 열려요</small></div>
     <div id="gameList" class="glist" hidden></div>
@@ -1382,7 +1383,7 @@ document.addEventListener('click',e=>{if(e.target.id==='loadErrX')$('#loadErr').
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const OMENU=document.createElement('div');OMENU.className='menu';OMENU.hidden=true;OMENU.setAttribute('role','menu');document.body.appendChild(OMENU);
 function openOpenMenu(btn){if(!OMENU.hidden){OMENU.hidden=true;return;}
-  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>':'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}`;
+  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>'+(gameDirName()?`<button role="menuitem" data-gchg><span>게임 폴더 바꾸기</span><small class="hint">지금: ${esc(gameDirName())}</small></button>`:''):'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}`;
   const rc=btn.getBoundingClientRect();OMENU.hidden=false;OMENU.style.top=(rc.bottom+scrollY+4)+'px';OMENU.style.left=Math.max(8,Math.min(rc.left+scrollX,scrollX+innerWidth-OMENU.offsetWidth-8))+'px';}
 $('#openBtn').onclick=()=>openOpenMenu($('#openBtn'));$('#openBtn2').onclick=()=>openOpenMenu($('#openBtn2'));
 OMENU.addEventListener('click',e=>{if(e.target.closest('label'))setTimeout(()=>OMENU.hidden=true,0);else if(e.target.closest('[data-om="game"]'))showGameList(OMENU);});
@@ -1447,14 +1448,15 @@ let GLBOX=null;async function showGameList(target){try{const L=await listGameFil
 $('#pickFromGame').onclick=()=>showGameList($('#gameList'));$('#onlinePick').onclick=()=>showGameList($('#gameList'));
 const onGL=async e=>{if(!e.target.closest('[data-gchg]'))return;
   if(hasFs()){if(P)showTab('backup');toast('"내보내기·백업" 탭의 Path of Exile 폴더 칸에서 경로를 바꿀 수 있어요.');return;}
-  if(await pickDir())showGameList(GLBOX);};
-$('#gameList').addEventListener('click',onGL);OMENU.addEventListener('click',onGL);
+  const inMenu=OMENU.contains(e.target);if(await pickDir()){if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}};
+$('#gameList').addEventListener('click',onGL);$('#gameDirLine').addEventListener('click',onGL);OMENU.addEventListener('click',onGL);
 const onGF=async e=>{const b=e.target.closest('[data-gf]');if(!b)return;OMENU.hidden=true;const f=GL[+b.dataset.gf];try{const t=await f.read();clearHist();loadText(String(t).replace(/^\uFEFF/,''),f.online?f.name:f.name,false);}catch(err){toast('그 파일을 읽지 못했어요.');}};$('#gameList').addEventListener('click',onGF);OMENU.addEventListener('click',onGF);
 $('#trySample').onclick=async()=>{const b=$('#trySample');b.disabled=true;b.textContent='여는 중…';
   try{const r=await fetch('sample.txt');if(!r.ok)throw new Error(r.status);const t=await r.text();clearHist();loadText.sample=true;loadText(t.replace(/^\uFEFF/,''),'NeverSink-3-STRICT.filter',false);}
   catch(e){toast('예시 필터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');}
   b.disabled=false;b.textContent='예시 필터로 둘러보기';};
-function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;$('#onlinePick').disabled=!can;$('#onlineNote').hidden=can;}
+function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;$('#onlinePick').disabled=!can;$('#onlineNote').hidden=can;
+  const dn=gameDirName();const gl=$('#gameDirLine');gl.hidden=!(can&&dn);if(can&&dn)gl.innerHTML=`연결된 폴더: <b>${esc(dn)}</b> <button class="sm" data-gchg>다른 폴더로 바꾸기</button>`;}
 
 // ---------- first-use tour ----------
 const TOUR=[
@@ -1563,7 +1565,7 @@ const HDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=i
   async del(k){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}};
 const canPickDir=()=>!IN_CLAUDE&&typeof window.showDirectoryPicker==='function';
 async function dirPerm(h){const o={mode:'readwrite'};try{if((await h.queryPermission(o))==='granted')return true;return (await h.requestPermission(o))==='granted';}catch(e){return false;}}
-async function pickDir(){try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});renderDesk();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');return false;}}
+async function pickDir(){try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});renderDesk();renderStart();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');return false;}}
 async function dirSave(fname,mode){
   if(!DIRH&&!(await pickDir()))return;
   if(!(await dirPerm(DIRH))){toast('폴더에 저장할 권한이 없어요. 다시 연결해 주세요.');return;}
@@ -1628,7 +1630,7 @@ async function deskSave(fname,mode){fname=fname||outFile();
 document.addEventListener('click',async e=>{
   if(e.target.id==='deskSave')return hasFs()?deskSave(outFile()):dirSave(outFile());
   if(e.target.id==='dirPick')return pickDir();
-  if(e.target.id==='dirOff'){DIRH=null;await HDB.del('poe').catch(()=>{});renderDesk();toast('폴더 연결을 끊었어요.');return;}
+  if(e.target.id==='dirOff'){DIRH=null;await HDB.del('poe').catch(()=>{});renderDesk();renderStart();toast('폴더 연결을 끊었어요.');return;}
   if(e.target.id==='poeFind'){try{const d=await findPoeDir();if(d){poeDir=d;LS.set('dfe-poedir',d);$('#poeDir').value=d;toast('게임 폴더를 찾았어요.');}else toast('자동으로 못 찾았어요. 경로를 직접 적어 주세요.');}catch(err){toast(deskErr(err));}return;}
   if(e.target.id==='deskInstall'){try{const r=await DESK.install.request();if(r==='installed')toast('설치를 시작했어요. 설치된 앱에서 열어 주세요.');}catch(err){toast('설치하지 못했어요.');}return;}
   if(e.target.id==='sndFromPoe'&&!hasFs())return dirSounds();

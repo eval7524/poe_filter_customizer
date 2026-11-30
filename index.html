@@ -278,6 +278,16 @@ body.touring .log{z-index:61}
 .loaderr[hidden]{display:none}
 main.wrap{transition:opacity .18s ease}
 body.opening main.wrap{opacity:.35;pointer-events:none}
+.gamebtn{font-size:13px;padding:2px 10px;margin-left:8px;vertical-align:middle;border-radius:999px;border:1px solid var(--edge);background:#231d14;color:var(--gold)}
+.gamepick{position:fixed;inset:0;z-index:90;background:rgba(10,8,6,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+.gamepick .gpin{max-width:640px;width:100%;text-align:center}
+.gamepick h2{color:var(--gold);margin-bottom:18px}
+.gpcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px}
+.gpcards button{display:flex;flex-direction:column;gap:8px;align-items:center;padding:26px 16px;border-radius:10px;border:1px solid var(--edge);background:#1a1611;min-height:130px;justify-content:center}
+.gpcards button b{font-size:22px;color:var(--gold)}
+.gpcards button span{font-size:13px;color:var(--dim)}
+.gpcards button:hover,.gpcards button:focus-visible{border-color:var(--gold);background:#231d14}
+.gpcards button.cur{border-color:var(--gold)}
 #openPill{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:var(--panel2);border:1px solid var(--edge);color:var(--ink);font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #openPill i{width:14px;height:14px;border:2px solid var(--edge);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -298,7 +308,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 </head>
 <body>
 <div class="wrap bar">
-  <div><h1>POE 한글 필터 편집기</h1><div class="meta" id="meta">NeverSink 필터를 열면 시작해요</div></div>
+  <div><h1>POE 한글 필터 편집기 <button id="gameBtn" class="gamebtn" title="게임 바꾸기"></button></h1><div class="meta" id="meta">NeverSink 필터를 열면 시작해요</div></div>
   <div class="gs" id="gsWrap" hidden><input id="gs" data-pick="gs" placeholder="아이템 검색: 칼란드라, 신성한 오브, 의사…" autocomplete="off" aria-label="아이템 검색"></div>
   <div class="row">
     <button id="openBtn" aria-haspopup="menu">필터 열기 ▾</button>
@@ -317,6 +327,11 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <div class="gitems" id="ground"></div>
 </section>
 
+<div class="gamepick" id="gamePick" hidden role="dialog" aria-modal="true" aria-labelledby="gpT"><div class="gpin">
+  <h2 id="gpT">어떤 게임의 필터를 편집할까요?</h2>
+  <div class="gpcards"><button data-game="poe1"><b>Path of Exile 1</b><span>문서 → My Games → Path of Exile</span></button><button data-game="poe2"><b>Path of Exile 2</b><span>문서 → My Games → Path of Exile 2</span></button></div>
+  <p class="hint">게임마다 필터, 내 규칙, 보관함, 연결한 폴더를 따로 저장해요. 나중에 제목 옆 게임 버튼으로 바꿀 수 있어요.</p>
+  <button class="sm" id="gpClose" hidden>닫기</button></div></div>
 <div id="openPill" hidden role="status"><i aria-hidden="true"></i><span></span></div>
 <main class="wrap">
   <div class="loaderr" id="loadErr" hidden role="alert"></div>
@@ -429,7 +444,8 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <footer><p>파일과 설정은 이 브라우저에만 저장돼요. 다른 기기에서 쓰려면 설정 백업을 쓰세요.</p>
   <p>팬이 만든 비공식 도구예요. Grinding Gear Games, FilterBlade, NeverSink와 관계없어요.<br>
   필터: <a href="https://github.com/NeverSinkDev/NeverSink-Filter" style="color:var(--gold)">NeverSink's Indepth Loot Filter</a> (MIT 라이선스, © NeverSink). 원본 머리말은 내보낸 파일에 그대로 남아요.<br>
-  한글 아이템 이름: <a href="https://github.com/SnosMe/awakened-poe-trade" style="color:var(--gold)">Awakened PoE Trade</a> 데이터 (MIT 라이선스, © Alexander Drozdov), 일부는 <a href="https://poedb.tw/kr" style="color:var(--gold)">poedb.tw</a>에서 확인.</p></footer>
+  한글 아이템 이름: <a href="https://github.com/SnosMe/awakened-poe-trade" style="color:var(--gold)">Awakened PoE Trade</a> 데이터 (MIT 라이선스, © Alexander Drozdov), 일부는 <a href="https://poedb.tw/kr" style="color:var(--gold)">poedb.tw</a>에서 확인.<br>
+  PoE 2: 필터 <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" style="color:var(--gold)">NeverSink's filter 2</a> (MIT 라이선스, © NeverSink), 한글 이름 <a href="https://github.com/Kvan7/Exiled-Exchange-2" style="color:var(--gold)">Exiled Exchange 2</a> 데이터 (MIT 라이선스, © Alexander Drozdov), 분류 이름은 <a href="https://poe2db.tw/kr" style="color:var(--gold)">poe2db.tw</a>에서 확인.</p></footer>
 </main>
 <aside id="log" class="log" hidden aria-label="방금 한 작업"></aside>
 <div id="tour" hidden><div class="tcatch"></div><div class="thole" id="tHole"></div>
@@ -715,7 +731,15 @@ let KOBASE={};
 let P=null,fileName='',S={rules:[],ov:{},mv:{},sound:{map:{},vol:null,mute:false},koExtra:{}};
 function applyKo(){KO=Object.assign({},KOBASE,S.koExtra||{});EN={};for(const [e,k] of Object.entries(KO))if(!EN[k])EN[k]=e;}
 let hist=[],tab='rules';
-const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// which game: 'poe1' | 'poe2' (null until chosen). PoE2 keeps its own filter, rules, library and folder apart from PoE1.
+const GAME=(()=>{try{const g=localStorage.getItem('dfe-game');return g==='poe1'||g==='poe2'?g:null;}catch(e){return null;}})();
+const G2=GAME==='poe2',GDIR=G2?'Path of Exile 2':'Path of Exile',GNAME=G2?'PoE 2':'PoE 1';
+const GKEYS=new Set(['dfe-state','dfe-base','dfe-name','dfe-sample','dfe-lib','dfe-glcache','dfe-olabels','dfe-gltimes','dfe-poedir','dfe-log','dfe-open','dfe-ropen','dfe-autoorder']);
+const gk=k=>G2&&GKEYS.has(k)?'p2:'+k:k;
+const LS={get(k){try{return localStorage.getItem(gk(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(gk(k),v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(gk(k))}catch(e){}}};
+if(G2){const fix=n=>{if(n.nodeType===3){if(/Path of Exile(?! 2)/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Path of Exile(?! 2)/g,'Path of Exile 2');return;}
+    if(n.nodeType!==1||!/Path of Exile(?! 2)/.test(n.textContent))return;const w=document.createTreeWalker(n,4);let t;while((t=w.nextNode()))if(/Path of Exile(?! 2)/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/Path of Exile(?! 2)/g,'Path of Exile 2');};
+  fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);}}).observe(document.body,{childList:true,subtree:true,characterData:true});}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200);}
 function save(){LS.set('dfe-state',JSON.stringify(S));$('#jsonView').value=JSON.stringify(S,null,2);}
 function commit(label,detail){commit.basePending=null;hist.push({l:label||'변경',d:detail||'',s:JSON.stringify(S),t:Date.now()});if(hist.length>60)hist.shift();$('#undoBtn').disabled=false;renderLog();}
@@ -835,6 +859,7 @@ function readStyleEditor(root,old){
 
 // ---------- class labels (화면용 설명, 필터에는 영어로 들어가요) ----------
 const CLS_KO={'Abyss Jewels':'심연 주얼','Amulets':'목걸이','Belts':'허리띠','Blueprints':'청사진 (강탈)','Body Armours':'갑옷','Boots':'장화','Bows':'활','Chart':'차트','Claws':'클로','Contracts':'계약서 (강탈)','Corpses':'시체','Cursed Ducat':'저주받은 두카트','Daggers':'단검','Delve Stackable Socketable Currency':'화석·공명기','Divination Cards':'점술 카드','Fishing Rods':'낚싯대','Gloves':'장갑','Heist Brooches':'강탈 브로치','Heist Cloaks':'강탈 망토','Heist Gear':'강탈 장비','Heist Targets':'강탈 목표물','Heist Tools':'강탈 도구','Helmets':'투구','Hybrid Flasks':'혼합 플라스크','Idols':'우상','Incursion Items':'침입 아이템','Jewels':'주얼','Labyrinth Items':'미궁 아이템','Labyrinth Trinkets':'미궁 장신구','Life Flasks':'생명력 플라스크','Mana Flasks':'마나 플라스크','Map Fragments':'지도 조각','Maps':'지도','Misc Map Items':'기타 지도 아이템','One Hand Axes':'한손 도끼','One Hand Maces':'한손 철퇴','One Hand Swords':'한손 검','Pantheon Souls':'판테온 영혼','Pieces':'유니크 조각','Quest Items':'퀘스트 아이템','Quivers':'화살통','Relics':'유물','Rings':'반지','Rune Daggers':'룬 단검','Sanctum Research':'성역 연구','Sceptres':'셉터','Shields':'방패','Skill Gems':'스킬 젬','Stackable Currency':'화폐 (오브·주문서 등)','Staves':'지팡이','Support Gems':'보조 젬','Thrusting One Hand Swords':'찌르기 한손 검','Tinctures':'팅크','Trinkets':'장신구','Two Hand Axes':'양손 도끼','Two Hand Maces':'양손 철퇴','Two Hand Swords':'양손 검','Utility Flasks':'유틸리티 플라스크','Vault Keys':'금고 열쇠','Viscera':'내장 (시체)','Wands':'마법봉','Warstaves':'전투 지팡이','Wombgifts':'자궁 선물'};
+Object.assign(CLS_KO,{'Quarterstaves':'육척봉','Crossbows':'쇠뇌','Spears':'창','Talismans':'부적','Bucklers':'버클러','Foci':'집중구','Charms':'호신부','Waystones':'경로석','Omen':'징조','Tablet':'서판','Augment':'증강물 (영혼 핵·룬 등)','Expedition Logbook':'탐험 일지','Pinnacle Keys':'최종 열쇠','Incubators':'인큐베이터','Instance Local Items':'지역 한정 아이템'});
 const clsKo=c=>CLS_KO[c]||c;const EN_CLS=Object.fromEntries(Object.entries(CLS_KO).map(([e,k])=>[k,e]));
 let CLSB={};// class -> Set of bases seen with it
 function indexClassBases(){CLSB={};for(const s of P.segs)if(s.kind==='block'&&!s.custom){const c=s.body.find(x=>x.key==='Class'),b=s.body.find(x=>x.key==='BaseType');if(!c||!b)continue;const bv=splitOp(b.rest).vals;for(const cv of splitOp(c.rest).vals){const set=CLSB[cv]||(CLSB[cv]=new Set());bv.forEach(v=>set.add(v));}}}
@@ -1096,14 +1121,24 @@ $('#sndMute').onchange=()=>{commit($('#sndMute').checked?'모든 사운드 끔':
 
 // ---------- categories & tiers ----------
 const TYPE_KO={'6l':'6링크 장비','gold':'골드','maps->influenced':'영향력 지도','influenced->all':'영향력 장비','exoticbases':'특수 베이스','rareid':'감정된 레어 (좋은 모드)','magicid':'감정된 마법 (좋은 모드)','crafting->qualityperfection':'고품질 제작 베이스','gear->tiered':'티어 장비','gear->memorystrand':'기억의 가닥 장비','exoticmods':'특수 모드 장비','artefact->misc':'특수 아이템','questlikeexception':'퀘스트성 예외','artefact->sanctifiedrelics':'성역 유물','exotic->corruptions':'이중 타락 장신구','exotic->sockets':'특수 소켓','exotic->fractured':'분열 장비','exotic->enchanted':'인챈트 장비','decorators->rareeg':'엔드게임 레어 꾸밈','hidelayer':'엔드게임 숨김 규칙','rr':'운명 장비','endgametinctures':'엔드게임 팅크','endgameflasks':'엔드게임 플라스크','jewels->abyss':'심연 주얼','jewels->generic':'일반 주얼','jewels->clustereco':'군 주얼 (시세)','jewels->cluster':'군 주얼','heist->cloak':'강탈 망토','heist->brooch':'강탈 브로치','heist->gear':'강탈 장비','heist->tool':'강탈 도구','gems->exceptional':'특별한 젬 (각성·특수 품질)','gems->special':'레벨·품질 높은 젬','gems->generic':'일반 젬','uniques->replicas':'레플리카 유니크','uniques->foulborn':'Foulborn 유니크','uniques->maps':'유니크 지도','maps->nightmare':'악몽 지도','maps->blighted':'역병 지도','maps->vaaltemple':'바알 사원 지도','maps->specialmods':'특수 모드 지도','maps->enchanted':'인챈트 지도','maps':'일반 지도','uniques->heist':'강탈 유니크','expedition->logbook':'탐험 일지','viscera':'내장 (시체)','charts':'차트','heist->contract':'강탈 계약서','heist->blueprint':'강탈 청사진','exoticmap->sanctum':'성역 연구','miscmapitemsextra':'기타 지도 아이템 (리그)','fragments':'지도 조각','miscmapitems':'기타 지도 아이템','currency->harvest':'수확 생기 결정','currency->deadmansulphur':'망자의 유황','currency->stackedsix':'화폐 6개 이상 묶음','currency->stackedthree':'화폐 3개 이상 묶음','currency->heist':'강탈 동전','currency->leagueexclusive':'리그 전용 화폐','currency':'일반 화폐','currency->deliriumorbs':'환영 오브','currency->fossil':'화석','currency->ducats':'두카트','currency->oil':'성유','runesgrafts':'룬 접목','mapenchantments':'지도 인챈트','corpses':'시체','currency->essence':'에센스','currency->trial->omen':'징조','currency->trial->tattoo':'문신','currency->others':'기타 화폐','exotic->wombgifts':'자궁 선물','currency->stackedsplintershigh':'파편 묶음 (고급)','currency->stackedsplinterslow':'파편 묶음 (일반)','currency->splinter':'파편','currency->splinter->simulacrum':'시뮬라크룸 파편','divination':'점술 카드','heisttarget':'강탈 목표물','enshrouded':'가려진 장비','event->idols':'우상 (이벤트)','uniques':'유니크','questlike':'퀘스트성 아이템','leveling->flasks->utility':'레벨링 유틸리티 플라스크','leveling->tincture':'레벨링 팅크','leveling->flasks->hybrid':'레벨링 혼합 플라스크','leveling->flasks->life':'레벨링 생명력 플라스크','leveling->flasks->mana':'레벨링 마나 플라스크','decorators->leveling->rare':'레벨링 레어 꾸밈','leveling->firstlevels':'초반 장비','leveling->weaponprogression':'레벨링 무기','leveling->wandprogression':'레벨링 마법봉','decorators->leveling->magic':'레벨링 마법 꾸밈','leveling->magic->remaining':'레벨링 남은 마법 아이템','anyremaining':'그 밖의 모든 아이템'};
-const CATS=[['currency','화폐'],['div','점술 카드'],['uniq','유니크'],['maps','지도·조각'],['gems','젬'],['gear','장비·레어'],['jewel','주얼'],['heist','강탈'],['league','리그 아이템'],['lvl','레벨링'],['etc','기타']];
+const CATS=[['currency','화폐'],['div','점술 카드'],['uniq','유니크'],[G2?'maps':'maps',G2?'경로석·조각':'지도·조각'],['gems','젬'],['gear','장비·레어'],['jewel','주얼'],['heist','강탈'],['league','리그 아이템'],['lvl','레벨링'],['etc','기타']];
 function catOf(t){t=t||'';
-  if(t==='uniques->maps'||/^(maps|fragments|mapenchantments|miscmapitems|charts|exoticmap)/.test(t))return 'maps';
+  if(t==='uniques->maps'||/^(maps|fragments|mapenchantments|miscmapitems|charts|exoticmap|waystone|maplike)/.test(t))return 'maps';
   if(t==='gold'||t.startsWith('currency'))return 'currency';if(t==='divination')return 'div';if(t.startsWith('uniques'))return 'uniq';if(t.startsWith('gems'))return 'gems';
   if(t.startsWith('jewels'))return 'jewel';if(t.startsWith('heist'))return 'heist';if(/^(leveling|decorators->leveling)/.test(t))return 'lvl';
-  if(/^(viscera|corpses|runesgrafts|expedition|artefact|enshrouded|event|exotic->wombgifts|questlike)/.test(t))return 'league';
-  if(/^(6l|exoticbases|rareid|magicid|crafting|gear|exoticmods|influenced|exotic|decorators|hidelayer|rr$|endgame)/.test(t))return 'gear';
+  if(/^(viscera|corpses|runesgrafts|expedition|artefact|artifact|verisium|relics|legacytemp|enshrouded|event|exotic->wombgifts|questlike)/.test(t))return 'league';
+  if(/^(6l|exoticbases|rareid|magicid|crafting|gear|exoticmods|influenced|exotic|decorators|hidelayer|rr$|rr->|endgame|rare->|ut->|sockets|chancing)/.test(t))return 'gear';
   return 'etc';}
+// PoE2 (NeverSink filter 2) categories
+Object.assign(TYPE_KO,{'artifact':'유물 (탐험)','chancing':'찬스 베이스','conditionalhide':'조건부 숨김','currency->catalysts':'기폭제','currency->emotions':'액화 감정','currency->leveling':'레벨링용 화폐','currency->omen':'징조',
+ 'endgame->charms':'호신부 (엔드게임)','endgame->conditionalhiders->crafting':'제작용 조건부 숨김','endgame->conditionalhiders->rare':'레어 조건부 숨김','endgame->flasks':'플라스크 (엔드게임)','endgame->jewellery':'장신구 (엔드게임)',
+ 'endgame->normalcraft->any':'제작용 일반 베이스','endgame->normalcraft->decorator':'제작용 베이스 꾸밈','endgame->normalcraft->economy':'제작용 비싼 베이스','endgame->normalcraft->extra':'제작용 추가 베이스','endgame->salvagable':'분해할 만한 장비',
+ 'exotic->exceptional':'특출한 장비','exotic->state':'특수 상태 장비','fragments->generic':'조각','gems':'젬','gems->lineage':'혈통 젬','gems->uncut':'미가공 젬','legacytemp':'지난 리그 아이템',
+ 'leveling->charms':'호신부 (레벨링)','leveling->decorators->rare':'레어 꾸밈 (레벨링)','leveling->firstlevelsmagic':'초반 마법 장비','leveling->firstlevelsnormal':'초반 일반 장비',
+ 'leveling->normalmagic->armours':'일반·마법 방어구 (레벨링)','leveling->normalmagic->weapons':'일반·마법 무기 (레벨링)','leveling->normalmagicremarkable':'눈여겨볼 일반·마법 (레벨링)','leveling->progressivehide':'레벨 따라 숨김',
+ 'leveling->rare->armours':'레어 방어구 (레벨링)','leveling->rare->remaining':'남은 레어 (레벨링)','leveling->rare->universal':'레어 공통 (레벨링)','leveling->rare->weapons':'레어 무기 (레벨링)','leveling->salvagable':'분해할 만한 장비 (레벨링)',
+ 'lowstrictnessshowlayer':'낮은 단계 보이기','maplike->special':'특수 지도류','rare->salvagable':'분해할 만한 레어','relics->generic':'성물','rr->jewellery':'레어 장신구','rr->jewelleryeg':'레어 장신구 (엔드게임)',
+ 'sockets->general':'홈 있는 장비','special->alwaysshow':'항상 보이기','ut->magic':'마법 아이템 (남은 것)','ut->rare':'레어 아이템 (남은 것)','verisium':'베리시움','waystone->hiders':'경로석 숨김','waystones':'경로석','xenotiering':'기타 티어 아이템'});
 const typeKo=t=>TYPE_KO[t]||t||'분류 없음';
 const TIER_KO={restex:'나머지 (기본 표시)',exhide:'나머지 (숨김)',any:'전부',anyother:'그 밖의 것',hightier:'고급 베이스',multi:'여러 종류가 있는 베이스',multispecial:'특수 여러 종류',multispecialhigh:'특수 여러 종류 (고가)',stack3:'3001개 이상',stack2:'500개 이상',stack1:'150개 이상',stacklvl1:'레벨 구간별',mischigh:'고급',misclow:'저급',enchanted:'인챈트됨',handpicked:'엄선',silvercoin:'은화',excustomstack:'묶음 예외',vestige:'흔적'};
 Object.assign(TIER_KO,{zanamap:'자나 지도',zanamaplow:'자나 지도 (저급)',infelder:'엘더 영향 지도',infconquerors:'정복자 영향 지도',exoticstiered:'특수 티어 베이스',exoticsmemory:'기억 베이스',exoticsfract:'분열 특수 베이스',stygianmirage:'스티지안 (신기루)',stygian86:'스티지안 86레벨',doublemodutilflask:'이중 모드 유틸 플라스크',doublemodtincture:'이중 모드 팅크',qualchancing:'고품질 기회 베이스',strandedfractured:'가닥 + 분열',strandedveiled:'가닥 + 장막',specialclasses:'특수 종류',fracturedveiled:'분열 + 장막',fracturedincursion:'분열 + 침입',exoticveiled:'특수 장막',necropoliscraft:'강령술 제작',delvefractured:'탐광 분열',delve:'탐광',anyimbued:'주입된 아이템',anysynth:'결합 아이템',voidstones:'공허석',anytrinket:'장신구',fishingrods:'낚싯대',pieces:'유니크 조각',questheist:'강탈 퀘스트',questitems:'퀘스트 아이템',selectedrelics:'엄선 유물',anyrelic:'모든 유물',doublecorruptedjwlry:'이중 타락 장신구',anynonbelt:'허리띠 외',fractspecial:'특수 분열',exotic:'특수',anointedamulets:'기름 부은 목걸이',largerares:'큰 레어',mediumrares1:'중간 레어 1',mediumrares2:'중간 레어 2',tinyrares:'작은 레어',fourlinkedrares:'4링크 레어',corruptedrares:'타락한 레어',corruptedraresimplicit:'타락 암시 레어',fatedgear:'운명 장비',mirroredrares:'복제된 레어',fatedspecial:'특수 운명',overqual1:'초과 품질 1',overqual2:'초과 품질 2',overqualutil1:'초과 품질 유틸 1',overqualutil2:'초과 품질 유틸 2',overquallife1:'초과 품질 생명력',normalmagicendgame:'엔드게임 일반·마법',raresendgame:'엔드게임 레어',extramodcorruptedabyssjewel:'추가 모드 타락 심연',corruptedabyssjewel:'타락 심연 주얼',veryhighrare:'최고급 레어',veryhighmagic:'최고급 마법',highrare:'고급 레어',highmagic:'고급 마법',anyrare:'모든 레어',anymagic:'모든 마법',optimal1highlarge:'최적 대형 (최상)',optimalhighlarge:'최적 대형',large:'대형',optimalhighmedium:'최적 중형',medium:'중형',highsmall:'고급 소형',small:'소형',highexceptionalbadcorrupt:'특별 젬 (나쁜 타락)',anyexceptionallvl:'특별 젬 (레벨)',anyexceptionalqual:'특별 젬 (품질)',altany:'대체 품질 젬',vaal20:'바알 20레벨',lt1:'레벨 1티어',qt1:'품질 1티어',ex6lvlgems:'6링크 레벨 젬',decogemsvaalbgdrop:'바알 젬 꾸밈',firstzone:'첫 지역',levelingvaal:'레벨링 바알 젬',leveling:'레벨링',multispecialcorrupted:'특수 여러 종류 (타락)',valdomaps:'발도 지도',nightmaremaps:'악몽 지도',shaperguardianmaps:'쉐이퍼 수호자 지도',uber:'역병 유린',exoticmod1:'특수 모드 1',exoticmod2:'특수 모드 2',mod8:'모드 8개',decor_implicit:'암시 꾸밈',deco_corruptedmod:'타락 모드 꾸밈',ilvl83:'아이템 레벨 83',relickeys:'유물 열쇠',relickeyssafe:'유물 열쇠 (안전)',itemizedleaguesincursion:'침입 아이템',itemizedleaguesultimatum:'결전 아이템',itemizedleaguesmercenary:'용병 아이템',highstack:'많이 쌓인 것',scrollfragments:'주문서 조각',tportal:'포탈 주문서',twisdom:'감정 주문서',enshroudedgear:'가려진 장비',normalidols:'일반 우상',vestige:'흔적',hideable2:'숨길 수 있음 2',hideable:'숨길 수 있음',invitations:'초대장',labyrinthconsumable:'미궁 소모품',incursionconsumable:'침입 소모품',quicksilver:'수은 플라스크',asortedutility:'유틸 플라스크',earlybodyarmours:'초반 갑옷',threesocketedgear:'3소켓 장비',firstareas:'첫 지역',largemagicblocker:'큰 마법 차단',mediummagicblocker:'중간 마법 차단',rest:'나머지',act2:'2막',act1:'1막',untilmudflats:'갯벌까지',firstlevels:'첫 레벨',final:'마지막',noticeearly:'초반 주목',tiny:'작은 것',medium1:'중간 1',medium2:'중간 2',exuberimpresence:'예외: 존재감 유니크',exkaom:'예외: 카옴',extabula:'예외: 타뷸라',exforgesword:'예외: 대장간 검',exrationaljewel:'예외: 주얼',exsynth:'예외: 결합',ex6link:'예외: 6링크',exuniqueidols:'예외: 유니크 우상',excrucibleunique:'예외: 도가니',exjewelscorrupted:'예외: 타락 주얼',exjewels:'예외: 주얼','2xcorrupteduniques':'이중 타락 유니크','2xabyss':'심연 소켓 2개','3xabyss':'심연 소켓 3개','4xabysshelmet':'심연 소켓 4개 투구',gem_caster:'주문 젬 레어',gem_staves:'젬 지팡이 레어',outdatedlevelflaska:'지난 플라스크 A',outdatedlevelflaskb:'지난 플라스크 B',outdatedlevelflaskc:'지난 플라스크 C',outdatedlevelflaskd:'지난 플라스크 D'});
@@ -1332,7 +1367,7 @@ $('#sndFiles').addEventListener('click',async e=>{const b=e.target.closest('[dat
 // ---------- translations ----------
 function missingNames(){const seen=new Map();for(const s of P.segs)if(s.kind==='block'&&!s.custom)for(const b of s.body)if(b.key==='BaseType'){const o=splitOp(b.rest);if(o.op!=='==')continue;for(const v of o.vals)if(!KOBASE[v]&&!/[가-힣]/.test(v)&&!seen.has(v))seen.set(v,s.section);}return seen;}
 function updateKoCnt(){if(!P)return;const M=missingNames();const done=[...M.keys()].filter(k=>S.koExtra[k]).length;$('#koCnt').textContent=`${done}/${M.size}`;const tb=document.querySelector('#tabs [data-t="ko"]');tb.hidden=M.size===0;if(M.size===0&&tab==='ko')showTab('view');}
-const poedb=en=>'https://poedb.tw/kr/'+encodeURIComponent(en.replace(/['’]/g,'').replace(/\s+/g,'_')).replace(/%2C/g,',');
+const poedb=en=>(G2?'https://poe2db.tw/kr/':'https://poedb.tw/kr/')+encodeURIComponent(en.replace(/['’]/g,'').replace(/\s+/g,'_')).replace(/%2C/g,',');
 function renderKo(){
   const M=missingNames();const g={};for(const [v,sec] of M)(g[sec]=g[sec]||[]).push(v);
   $('#koList').innerHTML=Object.entries(g).map(([sec,list])=>`<div class="card"><h2 style="font-size:18px">${esc(sec)} <span class="hint">(${list.filter(v=>S.koExtra[v]).length}/${list.length})</span></h2><div class="scroll"><table><thead><tr><th>영어 이름</th><th>한글 이름</th><th></th></tr></thead><tbody>${list.map(v=>`<tr><td>${esc(v)}</td><td><input data-ko="${esc(v)}" value="${esc(S.koExtra[v]||'')}" placeholder="한글 이름" style="width:100%;min-width:160px"></td><td><a href="${esc(poedb(v))}" target="_blank" rel="noopener" style="color:var(--gold)">poedb</a></td></tr>`).join('')}</tbody></table></div></div>`).join('')||'<div class="card"><p class="hint">번역이 빠진 이름이 없어요.</p></div>';
@@ -1418,6 +1453,11 @@ async function openWith(label,work){const pill=$('#openPill');pill.querySelector
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));const wasApp=!$('#app').hidden;const before=P;
   try{await work();}finally{pill.hidden=true;document.body.classList.remove('opening');
     if(P&&P!==before){const a=$('#app');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');try{window.scrollTo({top:0,behavior:wasApp?'smooth':'auto'});}catch(e){}}}}
+function showGamePick(canClose){const g=$('#gamePick');g.hidden=false;$('#gpClose').hidden=!canClose;g.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('cur',b.dataset.game===GAME));(g.querySelector('.cur')||g.querySelector('[data-game]')).focus();}
+$('#gamePick').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b){if(b.dataset.game===GAME){$('#gamePick').hidden=true;return;}try{save();}catch(x){}LS.set('dfe-game',b.dataset.game);location.reload();return;}if(e.target.id==='gpClose')$('#gamePick').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gamePick').hidden&&GAME)$('#gamePick').hidden=true;});
+$('#gameBtn').textContent=GAME?GNAME+' ▾':'게임 선택';$('#gameBtn').onclick=()=>showGamePick(!!GAME);
+if(!GAME)showGamePick(false);
 function readFile(f){if(!f)return;const rd=new FileReader();rd.onerror=()=>loadFailed(f.name,'파일을 읽는 중에 문제가 생겼어요. 다시 시도해 주세요.');
   rd.onload=()=>{const {text,enc}=decodeFilter(rd.result);if(text==null){loadFailed(f.name,'글자 인코딩을 알 수 없어요.');return;}
     loadText.lastName=f.name;loadText.lastEnc=enc;if(!looksLikeFilter(text)){loadFailed(f.name,'아이템 필터 내용(Show/Hide 규칙)을 찾지 못했어요. .filter 파일이나 OnlineFilters 폴더의 파일인지 확인해 주세요.');return;}
@@ -1527,7 +1567,7 @@ const onGL=async e=>{if(e.target.closest('[data-gperm]')){const inMenu=OMENU.con
   const inMenu=OMENU.contains(e.target);if(await pickDir()){if(inMenu)showGameList(OMENU);else if(!$('#gameList').hidden)showGameList($('#gameList'));}};
 $('#gameList').addEventListener('click',onGL);$('#gameDirLine').addEventListener('click',onGL);OMENU.addEventListener('click',onGL);
 // a copy of each filter opened from the game folder is kept here, so it opens instantly even while Windows is slow to answer
-const ftKey=f=>'ftext:'+(f.online?'o:':'f:')+f.name;
+const ftKey=f=>(G2?'p2:':'')+'ftext:'+(f.online?'o:':'f:')+f.name;
 function ftPut(f,t){HDB.put(ftKey(f),{t,at:Date.now()}).catch(()=>{});}
 const onGF=async e=>{const b=e.target.closest('[data-gf]');if(!b)return;OMENU.hidden=true;const f=GL[+b.dataset.gf];
   const c=await HDB.get(ftKey(f)).catch(()=>null);
@@ -1539,7 +1579,7 @@ const onGF=async e=>{const b=e.target.closest('[data-gf]');if(!b)return;OMENU.hi
     return;}
   await openWith(f.label,async()=>{try{const t=String(await f.read()).replace(/^\uFEFF/,'');ftPut(f,t);clearHist();loadText(t,f.name,false);}catch(err){toast('그 파일을 읽지 못했어요.');}});};$('#gameList').addEventListener('click',onGF);OMENU.addEventListener('click',onGF);
 $('#trySample').onclick=async()=>{const b=$('#trySample');b.disabled=true;b.textContent='여는 중…';
-  try{await openWith('예시 필터',async()=>{const r=await fetch('sample.txt');if(!r.ok)throw new Error(r.status);const t=await r.text();clearHist();loadText.sample=true;loadText(t.replace(/^\uFEFF/,''),'NeverSink-3-STRICT.filter',false);});}
+  try{await openWith('예시 필터',async()=>{const r=await fetch(G2?'sample2.txt':'sample.txt');if(!r.ok)throw new Error(r.status);const t=await r.text();clearHist();loadText.sample=true;loadText(t.replace(/^\uFEFF/,''),G2?'NeverSink-2-3-STRICT.filter':'NeverSink-3-STRICT.filter',false);});}
   catch(e){toast('예시 필터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');}
   b.disabled=false;b.textContent='예시 필터로 둘러보기';};
 function renderStart(){const can=hasFs()||canPickDir();$('#pickFromGame').hidden=!can;$('#onlinePick').disabled=!can;$('#onlineNote').hidden=can;
@@ -1603,7 +1643,7 @@ $('#helpBtn').onclick=()=>startTour(TOUR,0);
 document.addEventListener('keydown',e=>{if($('#tour').hidden)return;if(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))return;if(e.key==='Escape'){e.preventDefault();if(TS===HIDE_LIVE)return;$('#tSkip').hidden?endTour():$('#tSkip').click();}else if(e.key==='ArrowRight'){e.preventDefault();if(!$('#tNext').hidden)$('#tNext').click();}else if(e.key==='ArrowLeft'){e.preventDefault();$('#tPrev').click();}},true);
 addEventListener('resize',()=>{if(!$('#tour').hidden)placeTour();});
 addEventListener('scroll',()=>{if(!$('#tour').hidden)placeTour();},{passive:true});
-function maybeTour(){if(LS.get('dfe-tour')!=='done')setTimeout(()=>{if(P&&$('#tour').hidden)startTour(TOUR,0);},700);}
+function maybeTour(){if(GAME&&LS.get('dfe-tour')!=='done')setTimeout(()=>{if(P&&$('#tour').hidden)startTour(TOUR,0);},700);}
 
 // ---------- reset ----------
 function closeFilter(){const sw=stashWork();if(sw)setTimeout(()=>toast(`작업을 보관함에 "${sw}"(으)로 넣어 뒀어요.`),50);freshWork();save();P=null;$('#loadErr').hidden=true;isOnline=false;isSample=false;LS.del('dfe-sample');$('#sampleBar').hidden=true;$('#gameList').hidden=true;panelItem=null;$('#itemPanel').innerHTML='';LS.del('dfe-base');LS.del('dfe-name');
@@ -1662,10 +1702,10 @@ async function ensureDir(){if(!DIRH)return pickDir();
   // Chrome did not grant it (site setting set to block, or the prompt was declined): try picking the folder again
   const ok=await pickDir(true);if(!ok&&pickDir.blocked)showPermGuide();renderStart();return ok;}
 function showPermGuide(){const box=$('#loadErr');box.classList.remove('info');box.innerHTML=`<b>크롬이 이 사이트의 폴더 접근을 막고 있어요.</b> <span>사이트 설정에서 "파일 수정"이 <b>차단</b>으로 돼 있으면 크롬이 권한 요청 창을 띄우지 않아요. 이렇게 풀어 주세요: 주소창 왼쪽 <b>사이트 정보 아이콘</b> → <b>사이트 설정</b> → <b>파일 수정</b>을 <b>"확인(기본값)"</b>이나 <b>"허용"</b>으로 바꾼 다음, 이 페이지를 새로고침하고 "크롬에 권한 요청하기"를 다시 누르세요.</span><button class="sm" id="loadErrX" aria-label="닫기">닫기</button>`;box.hidden=false;try{box.scrollIntoView({block:'nearest'});}catch(e){}}
-async function pickDir(quiet){pickDir.blocked=false;try{const h=await window.showDirectoryPicker({id:'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put('poe',h).catch(()=>{});dirState='granted';renderDesk();renderStart();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){pickDir.blocked=true;if(!quiet)showPermGuide();}else if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');renderStart();return false;}}
+async function pickDir(quiet){pickDir.blocked=false;try{const h=await window.showDirectoryPicker({id:G2?'poe2-folder':'poe-folder',mode:'readwrite',startIn:'documents'});DIRH=h;await HDB.put(G2?'poe2':'poe',h).catch(()=>{});dirState='granted';renderDesk();renderStart();toast(/path of exile/i.test(h.name)?`"${h.name}" 폴더를 연결했어요.`:`"${h.name}" 폴더를 연결했어요. 보통은 문서 → My Games → Path of Exile 폴더예요. 아니면 "다른 폴더로 바꾸기"로 다시 고르세요.`);return true;}catch(e){if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){pickDir.blocked=true;if(!quiet)showPermGuide();}else if(!(e&&e.name==='AbortError'))toast('폴더를 연결하지 못했어요.');renderStart();return false;}}
 // write with fresh handles; Chrome can throw InvalidStateError when its cached view of the folder is stale
 async function writeInDir(fname,text){let last;
-  for(let k=0;k<3;k++){try{if(k){await new Promise(r=>setTimeout(r,250*k));if(k===2){const h2=await HDB.get('poe').catch(()=>null);if(h2)DIRH=h2;}await dirPerm(DIRH);}
+  for(let k=0;k<3;k++){try{if(k){await new Promise(r=>setTimeout(r,250*k));if(k===2){const h2=await HDB.get(G2?'poe2':'poe').catch(()=>null);if(h2)DIRH=h2;}await dirPerm(DIRH);}
       const fh=await DIRH.getFileHandle(fname,{create:true});const wr=await fh.createWritable();try{await wr.write(text);await wr.close();}catch(e){try{await wr.abort();}catch(x){}throw e;}return;}
     catch(e){last=e;if(!(e&&(e.name==='InvalidStateError'||e.name==='NoModificationAllowedError')))throw e;}}
   throw last;}
@@ -1694,7 +1734,7 @@ function drawIcon(){const c=document.createElement('canvas');c.width=c.height=25
   g.fillStyle='#d8c29a';g.beginPath();g.moveTo(58,64);g.lineTo(198,64);g.lineTo(144,132);g.lineTo(144,196);g.lineTo(112,212);g.lineTo(112,132);g.closePath();g.fill();
   g.fillStyle='#c8463a';g.beginPath();g.arc(186,186,22,0,Math.PI*2);g.fill();return c.toDataURL('image/png');}
 async function initDesk(){
-  if(canPickDir()){try{const h=await HDB.get('poe');if(h){DIRH=h;await checkDirState();}}catch(e){}}
+  if(canPickDir()){try{const h=await HDB.get(G2?'poe2':'poe');if(h){DIRH=h;await checkDirState();}}catch(e){}}
   try{DESK=window.claude&&window.claude.use?await window.claude.use('desktop'):null;}catch(e){DESK=null;}
   try{deskInstall=DESK&&DESK.install?await DESK.install.state():'unavailable';}catch(e){deskInstall='unavailable';}
   if(hasFs()){try{DESK.app.dock.setIcon(drawIcon()).catch(()=>{});}catch(e){}}
@@ -1705,7 +1745,7 @@ function outFile(){return base()+'.filter';}
 function joinPath(d,f){return d.replace(/[\\/]+$/,'')+(d.includes('\\')&&!d.includes('/')?'\\':'/')+f;}
 async function findPoeDir(){
   const plat=await DESK.os.platform();
-  const C=plat==='win32'?['~/Documents/My Games/Path of Exile','~/OneDrive/Documents/My Games/Path of Exile','~/OneDrive/문서/My Games/Path of Exile','~/OneDrive/내 문서/My Games/Path of Exile']:['~/Documents/My Games/Path of Exile','~/Library/Application Support/Path of Exile'];
+  const C=plat==='win32'?['~/Documents/My Games/'+GDIR,'~/OneDrive/Documents/My Games/'+GDIR,'~/OneDrive/문서/My Games/'+GDIR,'~/OneDrive/내 문서/My Games/'+GDIR]:['~/Documents/My Games/'+GDIR,'~/Library/Application Support/Path of Exile'];
   for(const c of C){try{if(await DESK.fs.exists(c))return c;}catch(e){throw e;}}return '';
 }
 function deskErr(e){const m=String(e&&e.message||e);if(/^EPERM/.test(m))return '파일 접근 권한이 없어요. 권한을 허용했는지 확인해 주세요. (Claude 데스크톱 앱 계정에서만 쓸 수 있어요)';if(/^ENOENT/.test(m))return '그 폴더를 찾을 수 없어요. 경로를 확인해 주세요.';if(/^ENOSYS/.test(m))return '이 컴퓨터에서는 파일 저장이 꺼져 있어요.';return '하지 못했어요: '+m;}
@@ -1736,7 +1776,7 @@ async function deskSave(fname,mode){fname=fname||outFile();
 document.addEventListener('click',async e=>{
   if(e.target.id==='deskSave')return hasFs()?deskSave(outFile()):dirSave(outFile());
   if(e.target.id==='dirPick')return pickDir();
-  if(e.target.id==='dirOff'){DIRH=null;await HDB.del('poe').catch(()=>{});renderDesk();renderStart();toast('폴더 연결을 끊었어요.');return;}
+  if(e.target.id==='dirOff'){DIRH=null;await HDB.del(G2?'poe2':'poe').catch(()=>{});renderDesk();renderStart();toast('폴더 연결을 끊었어요.');return;}
   if(e.target.id==='poeFind'){try{const d=await findPoeDir();if(d){poeDir=d;LS.set('dfe-poedir',d);$('#poeDir').value=d;toast('게임 폴더를 찾았어요.');}else toast('자동으로 못 찾았어요. 경로를 직접 적어 주세요.');}catch(err){toast(deskErr(err));}return;}
   if(e.target.id==='deskInstall'){try{const r=await DESK.install.request();if(r==='installed')toast('설치를 시작했어요. 설치된 앱에서 열어 주세요.');}catch(err){toast('설치하지 못했어요.');}return;}
   if(e.target.id==='sndFromPoe'&&!hasFs())return dirSounds();
@@ -1799,7 +1839,7 @@ try{const st=LS.get('dfe-state');if(st){const o=JSON.parse(st);if(o&&Array.isArr
 try{restoreAuto();mergeSameRules();}catch(e){}
 SDB.all().then(all=>{for(const [n,b] of Object.entries(all))addSound(n,b);if(tab==='sound')renderSounds();}).catch(()=>{sndPersist=false;});
 renderGround();
-fetch('ko.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{KOBASE=m||{};S.koExtra=S.koExtra||{};applyKo();normalizeRules();
+fetch(G2?'ko2.json':'ko.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{KOBASE=m||{};S.koExtra=S.koExtra||{};applyKo();normalizeRules();
   const savedBase=LS.get('dfe-base');if(savedBase)loadText(savedBase,LS.get('dfe-name')||'MyFilter.filter',true);else renderGround();});
 }
 </script>

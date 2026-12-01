@@ -278,6 +278,8 @@ body.touring .log{z-index:61}
 .loaderr[hidden]{display:none}
 main.wrap{transition:opacity .18s ease}
 body.opening main.wrap{opacity:.35;pointer-events:none}
+.gamecur{font-size:13px;padding:2px 10px;margin-left:8px;vertical-align:middle;border-radius:999px;background:#3a2f17;color:#f0c56a}
+.gamecur:empty{display:none}
 .gamebtn{font-size:13px;padding:2px 10px;margin-left:8px;vertical-align:middle;border-radius:999px;border:1px solid var(--edge);background:#231d14;color:var(--gold)}
 .gamepick{position:fixed;inset:0;z-index:90;background:rgba(10,8,6,.92);display:flex;align-items:center;justify-content:center;padding:20px}
 .gamepick .gpin{max-width:640px;width:100%;text-align:center}
@@ -310,7 +312,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 </head>
 <body>
 <div class="wrap bar">
-  <div><h1>POE 한글 필터 편집기 <button id="gameBtn" class="gamebtn" title="게임 바꾸기"></button></h1><div class="meta" id="meta">NeverSink 필터를 열면 시작해요</div></div>
+  <div><h1>POE 한글 필터 편집기 <span class="gamecur" id="gameCur"></span><button id="gameBtn" class="gamebtn"></button></h1><div class="meta" id="meta">NeverSink 필터를 열면 시작해요</div></div>
   <div class="gs" id="gsWrap" hidden><input id="gs" data-pick="gs" placeholder="아이템 검색: 칼란드라, 신성한 오브, 의사…" autocomplete="off" aria-label="아이템 검색"></div>
   <div class="row">
     <button id="openBtn" aria-haspopup="menu">필터 열기 ▾</button>
@@ -1462,9 +1464,13 @@ function gameStatus(g){const p=g==='poe2'?'p2:':'';const get=k=>{try{return loca
   const ex=get('dfe-sample');return {t:`이어서 하기: ${ex?'예시 필터':(name||'필터')} · 내 규칙 ${n}개`};}
 function showGamePick(canClose){const g=$('#gamePick');g.hidden=false;
   g.querySelectorAll('[data-game]').forEach(b=>{const st=gameStatus(b.dataset.game);const el=b.querySelector('.gpst');el.textContent=st.t;el.classList.toggle('none',!!st.none);});$('#gpClose').hidden=!canClose;g.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('cur',b.dataset.game===GAME));(g.querySelector('.cur')||g.querySelector('[data-game]')).focus();}
-$('#gamePick').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b){if(b.dataset.game===GAME){$('#gamePick').hidden=true;maybeTour();return;}try{save();}catch(x){}LS.set('dfe-game',b.dataset.game);try{sessionStorage.setItem('dfe-picked','1');}catch(x){}location.reload();return;}if(e.target.id==='gpClose')$('#gamePick').hidden=true;});
+$('#gamePick').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b){if(b.dataset.game===GAME){$('#gamePick').hidden=true;maybeTour();return;}switchGame(b.dataset.game);return;}if(e.target.id==='gpClose')$('#gamePick').hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gamePick').hidden&&GAME)$('#gamePick').hidden=true;});
-$('#gameBtn').textContent=GAME?GNAME+' ▾':'게임 선택';$('#gameBtn').onclick=()=>showGamePick(!!GAME);
+// header: current game + one-click switch to the other one
+function switchGame(g){try{save();}catch(x){}LS.set('dfe-game',g);try{sessionStorage.setItem('dfe-picked','1');}catch(x){}location.reload();}
+{const other=G2?'poe1':'poe2';$('#gameCur').textContent=GAME?GNAME:'';$('#gameBtn').textContent=GAME?`${G2?'PoE 1':'PoE 2'}로 전환`:'게임 선택';
+ $('#gameBtn').title=GAME?`${G2?'Path of Exile 1':'Path of Exile 2'} 필터로 바꿔요. 지금 작업은 그대로 남아요.`:'게임 고르기';
+ $('#gameBtn').onclick=()=>GAME?switchGame(other):showGamePick(false);}
 // ask every time the editor is opened; skip only right after a pick that reloaded the page
 {let picked=false;try{picked=sessionStorage.getItem('dfe-picked')==='1';sessionStorage.removeItem('dfe-picked');}catch(e){}if(!GAME||!picked)showGamePick(false);}
 function readFile(f){if(!f)return;const rd=new FileReader();rd.onerror=()=>loadFailed(f.name,'파일을 읽는 중에 문제가 생겼어요. 다시 시도해 주세요.');

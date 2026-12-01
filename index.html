@@ -287,7 +287,9 @@ body.opening main.wrap{opacity:.35;pointer-events:none}
 .gpcards button b{font-size:22px;color:var(--gold)}
 .gpcards button span{font-size:13px;color:var(--dim)}
 .gpcards button:hover,.gpcards button:focus-visible{border-color:var(--gold);background:#231d14}
-.gpcards button.cur{border-color:var(--gold)}
+.gpcards button.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.gpcards .gplast{font-size:12px;color:var(--gold);visibility:hidden}.gpcards button.cur .gplast{visibility:visible}
+.gpcards .gpst{font-size:13px;color:var(--ink);line-height:1.5}.gpcards .gpst.none{color:var(--dim)}
 #openPill{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:var(--panel2);border:1px solid var(--edge);color:var(--ink);font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #openPill i{width:14px;height:14px;border:2px solid var(--edge);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -329,7 +331,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
 
 <div class="gamepick" id="gamePick" hidden role="dialog" aria-modal="true" aria-labelledby="gpT"><div class="gpin">
   <h2 id="gpT">어떤 게임의 필터를 편집할까요?</h2>
-  <div class="gpcards"><button data-game="poe1"><b>Path of Exile 1</b><span>문서 → My Games → Path of Exile</span></button><button data-game="poe2"><b>Path of Exile 2</b><span>문서 → My Games → Path of Exile 2</span></button></div>
+  <div class="gpcards"><button data-game="poe1"><small class="gplast">마지막으로 쓴 게임</small><b>Path of Exile 1</b><span class="gpst"></span></button><button data-game="poe2"><small class="gplast">마지막으로 쓴 게임</small><b>Path of Exile 2</b><span class="gpst"></span></button></div>
   <p class="hint">게임마다 필터, 내 규칙, 보관함, 연결한 폴더를 따로 저장해요. 나중에 제목 옆 게임 버튼으로 바꿀 수 있어요.</p>
   <button class="sm" id="gpClose" hidden>닫기</button></div></div>
 <div id="openPill" hidden role="status"><i aria-hidden="true"></i><span></span></div>
@@ -737,8 +739,8 @@ const G2=GAME==='poe2',GDIR=G2?'Path of Exile 2':'Path of Exile',GNAME=G2?'PoE 2
 const GKEYS=new Set(['dfe-state','dfe-base','dfe-name','dfe-sample','dfe-lib','dfe-glcache','dfe-olabels','dfe-gltimes','dfe-poedir','dfe-log','dfe-open','dfe-ropen','dfe-autoorder']);
 const gk=k=>G2&&GKEYS.has(k)?'p2:'+k:k;
 const LS={get(k){try{return localStorage.getItem(gk(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(gk(k),v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(gk(k))}catch(e){}}};
-if(G2){const fix=n=>{if(n.nodeType===3){if(/Path of Exile(?! 2)/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Path of Exile(?! 2)/g,'Path of Exile 2');return;}
-    if(n.nodeType!==1||!/Path of Exile(?! 2)/.test(n.textContent))return;const w=document.createTreeWalker(n,4);let t;while((t=w.nextNode()))if(/Path of Exile(?! 2)/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/Path of Exile(?! 2)/g,'Path of Exile 2');};
+if(G2){const fix=n=>{if(n.nodeType===3){if(/Path of Exile(?! ?\d)/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Path of Exile(?! ?\d)/g,'Path of Exile 2');return;}
+    if(n.nodeType!==1||!/Path of Exile(?! ?\d)/.test(n.textContent))return;const w=document.createTreeWalker(n,4);let t;while((t=w.nextNode()))if(/Path of Exile(?! ?\d)/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/Path of Exile(?! ?\d)/g,'Path of Exile 2');};
   fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);}}).observe(document.body,{childList:true,subtree:true,characterData:true});}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200);}
 function save(){LS.set('dfe-state',JSON.stringify(S));$('#jsonView').value=JSON.stringify(S,null,2);}
@@ -1453,11 +1455,18 @@ async function openWith(label,work){const pill=$('#openPill');pill.querySelector
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));const wasApp=!$('#app').hidden;const before=P;
   try{await work();}finally{pill.hidden=true;document.body.classList.remove('opening');
     if(P&&P!==before){const a=$('#app');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');try{window.scrollTo({top:0,behavior:wasApp?'smooth':'auto'});}catch(e){}}}}
-function showGamePick(canClose){const g=$('#gamePick');g.hidden=false;$('#gpClose').hidden=!canClose;g.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('cur',b.dataset.game===GAME));(g.querySelector('.cur')||g.querySelector('[data-game]')).focus();}
-$('#gamePick').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b){if(b.dataset.game===GAME){$('#gamePick').hidden=true;return;}try{save();}catch(x){}LS.set('dfe-game',b.dataset.game);location.reload();return;}if(e.target.id==='gpClose')$('#gamePick').hidden=true;});
+// what each game was in the middle of, read straight from its own storage
+function gameStatus(g){const p=g==='poe2'?'p2:':'';const get=k=>{try{return localStorage.getItem(p+k);}catch(e){return null;}};
+  const name=get('dfe-name'),hasBase=!!get('dfe-base');let n=0;try{n=(JSON.parse(get('dfe-state')||'{}').rules||[]).length;}catch(e){}
+  if(!hasBase)return {none:true,t:'아직 연 필터 없음'+(n?` · 내 규칙 ${n}개`:'')};
+  const ex=get('dfe-sample');return {t:`이어서 하기: ${ex?'예시 필터':(name||'필터')} · 내 규칙 ${n}개`};}
+function showGamePick(canClose){const g=$('#gamePick');g.hidden=false;
+  g.querySelectorAll('[data-game]').forEach(b=>{const st=gameStatus(b.dataset.game);const el=b.querySelector('.gpst');el.textContent=st.t;el.classList.toggle('none',!!st.none);});$('#gpClose').hidden=!canClose;g.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('cur',b.dataset.game===GAME));(g.querySelector('.cur')||g.querySelector('[data-game]')).focus();}
+$('#gamePick').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(b){if(b.dataset.game===GAME){$('#gamePick').hidden=true;maybeTour();return;}try{save();}catch(x){}LS.set('dfe-game',b.dataset.game);try{sessionStorage.setItem('dfe-picked','1');}catch(x){}location.reload();return;}if(e.target.id==='gpClose')$('#gamePick').hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gamePick').hidden&&GAME)$('#gamePick').hidden=true;});
 $('#gameBtn').textContent=GAME?GNAME+' ▾':'게임 선택';$('#gameBtn').onclick=()=>showGamePick(!!GAME);
-if(!GAME)showGamePick(false);
+// ask every time the editor is opened; skip only right after a pick that reloaded the page
+{let picked=false;try{picked=sessionStorage.getItem('dfe-picked')==='1';sessionStorage.removeItem('dfe-picked');}catch(e){}if(!GAME||!picked)showGamePick(false);}
 function readFile(f){if(!f)return;const rd=new FileReader();rd.onerror=()=>loadFailed(f.name,'파일을 읽는 중에 문제가 생겼어요. 다시 시도해 주세요.');
   rd.onload=()=>{const {text,enc}=decodeFilter(rd.result);if(text==null){loadFailed(f.name,'글자 인코딩을 알 수 없어요.');return;}
     loadText.lastName=f.name;loadText.lastEnc=enc;if(!looksLikeFilter(text)){loadFailed(f.name,'아이템 필터 내용(Show/Hide 규칙)을 찾지 못했어요. .filter 파일이나 OnlineFilters 폴더의 파일인지 확인해 주세요.');return;}
@@ -1643,7 +1652,7 @@ $('#helpBtn').onclick=()=>startTour(TOUR,0);
 document.addEventListener('keydown',e=>{if($('#tour').hidden)return;if(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))return;if(e.key==='Escape'){e.preventDefault();if(TS===HIDE_LIVE)return;$('#tSkip').hidden?endTour():$('#tSkip').click();}else if(e.key==='ArrowRight'){e.preventDefault();if(!$('#tNext').hidden)$('#tNext').click();}else if(e.key==='ArrowLeft'){e.preventDefault();$('#tPrev').click();}},true);
 addEventListener('resize',()=>{if(!$('#tour').hidden)placeTour();});
 addEventListener('scroll',()=>{if(!$('#tour').hidden)placeTour();},{passive:true});
-function maybeTour(){if(GAME&&LS.get('dfe-tour')!=='done')setTimeout(()=>{if(P&&$('#tour').hidden)startTour(TOUR,0);},700);}
+function maybeTour(){if(GAME&&LS.get('dfe-tour')!=='done')setTimeout(()=>{if(P&&$('#tour').hidden&&$('#gamePick').hidden)startTour(TOUR,0);},700);}
 
 // ---------- reset ----------
 function closeFilter(){const sw=stashWork();if(sw)setTimeout(()=>toast(`작업을 보관함에 "${sw}"(으)로 넣어 뒀어요.`),50);freshWork();save();P=null;$('#loadErr').hidden=true;isOnline=false;isSample=false;LS.del('dfe-sample');$('#sampleBar').hidden=true;$('#gameList').hidden=true;panelItem=null;$('#itemPanel').innerHTML='';LS.del('dfe-base');LS.del('dfe-name');

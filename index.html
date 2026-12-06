@@ -1337,7 +1337,7 @@ $('#itemPanel').addEventListener('click',e=>{const b=e.target.closest('button');
 $('#itemPanel').addEventListener('change',e=>{if(e.target.id==='ipRar'||e.target.id==='ipStack')showItemPanel(panelItem);});
 
 // ---------- sound files (upload & preview) ----------
-const SDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('dfe-sounds',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(err){rej(err);}});return this.p;},
+const SDB={p:null,open(){if(!this.p)this.p=new Promise((res,rej)=>{try{const r=indexedDB.open(G2?'dfe-sounds-p2':'dfe-sounds',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(err){rej(err);}});return this.p;},
   async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('f',mode);const out=fn(t.objectStore('f'));t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error);});},
   put(n,b){return this.tx('readwrite',st=>st.put(b,n));},del(n){return this.tx('readwrite',st=>st.delete(n));},
   async all(){const db=await this.open();return new Promise((res,rej)=>{const out={};const rq=db.transaction('f').objectStore('f').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue();}else res(out);};rq.onerror=()=>rej(rq.error);});}};

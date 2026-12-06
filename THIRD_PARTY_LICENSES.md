@@ -7,7 +7,7 @@ This repository includes files or data from the projects below. Their copyright 
 ## NeverSink's Indepth Loot Filter (Path of Exile)
 
 - 출처 (Source): https://github.com/NeverSinkDev/NeverSink-Filter
-- 쓰인 곳 (Used in): `sample.txt` (예시 필터, 원본 머리말 그대로)
+- 쓰인 곳 (Used in): `sample.txt` (예시 필터, 원본 머리말 그대로). "NeverSink 필터 가져오기"는 0~6단계 필터를 원작자 깃허브에서 그대로 받아 와요.
 
 ```
 The MIT License (MIT)
@@ -36,7 +36,7 @@ SOFTWARE.
 ## NeverSink's Indepth Loot Filter 2 (Path of Exile 2)
 
 - 출처 (Source): https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2
-- 쓰인 곳 (Used in): `sample2.txt` (PoE 2 예시 필터, 원본 머리말 그대로)
+- 쓰인 곳 (Used in): `sample2.txt` (PoE 2 예시 필터, 원본 머리말 그대로). "NeverSink 필터 가져오기"는 0~6단계 필터를 원작자 깃허브에서 그대로 받아 와요.
 
 ```
 MIT License

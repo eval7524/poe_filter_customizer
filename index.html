@@ -218,6 +218,10 @@ details.sec>.sb{padding:10px 12px 12px}
 .start{text-align:center}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;text-align:left;max-width:960px;margin:0 auto}
 .stepc>span{flex:1}
+.nslist{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.nslist button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:8px 10px;min-height:40px}
+.nslist button small{color:var(--dim);font-size:12px}
+.nslist button b{font-weight:600}
 .stepc{background:#1a1611;border:1px solid var(--edge2);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .stepc b{color:var(--gold)}
 .stepc span{font-size:14px;color:var(--dim);flex:1}
@@ -341,11 +345,12 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
   <div class="loaderr" id="loadErr" hidden role="alert"></div>
   <div id="emptyBox" class="empty start" style="margin-top:22px">
     <h2>지금 게임에서 쓰는 필터를 올려 주세요</h2>
-    <p class="hint" style="margin:6px 0 18px">이 화면에 끌어다 놓거나 아래 버튼으로 열면 돼요. 파일은 이 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
+    <p class="hint" style="margin:6px 0 8px">이 화면에 끌어다 놓거나 아래 버튼으로 열면 돼요. 파일은 이 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
+    <div style="margin:0 0 18px"><button class="sm" id="trySample">예시 필터로 둘러보기</button></div>
     <div class="steps">
       <div class="stepc"><b>내 컴퓨터에 받아 둔 필터</b><span>문서 → My Games → Path of Exile 폴더의 <code>.filter</code> 파일</span><label class="btn pri" for="fileIn" style="display:inline-flex;align-items:center;justify-content:center;margin-top:6px">.filter 파일 고르기</label></div>
       <div class="stepc"><b>온라인 필터 (게임에서 구독한 필터)</b><span>파일 이름이 <code>KKmoMLf1</code>처럼 돼 있어서 탐색기로는 구분하기 어려워요. 게임 폴더를 연결하면 필터 이름으로 보여드려요.</span><button id="onlinePick" style="margin-top:6px">게임 폴더에서 온라인 필터 고르기</button><small class="hint" id="onlineNote" hidden style="margin-top:6px">온라인 필터는 깃허브 사이트(크롬·엣지)에서 열 수 있어요. 여기서는 게임 폴더를 연결할 수 없어요.</small></div>
-      <div class="stepc"><b>먼저 써 보기</b><span>필터를 올리기 전에 NeverSink 3-STRICT 기본 필터로 편집기를 둘러볼 수 있어요.</span><button id="trySample" style="margin-top:6px">예시 필터로 둘러보기</button></div>
+      <div class="stepc"><b>NeverSink 필터 가져오기</b><span>NeverSink 원작자의 깃허브에서 필터를 가져와요.</span><button id="nsPick" aria-expanded="false" style="margin-top:6px">NeverSink 필터 선택하기 (0-6) ▾</button><div class="nslist" id="nsList" hidden></div></div>
     </div>
     <div class="row" style="justify-content:center;margin-top:18px">
       <button id="pickFromGame" hidden>게임 폴더에서 한 번에 고르기</button>
@@ -1474,6 +1479,18 @@ function switchGame(g){try{save();}catch(x){}LS.set('dfe-game',g);try{sessionSto
  $('#gameBtn').onclick=()=>GAME?switchGame(other):showGamePick(false);}
 // ask every time the editor is opened; skip only right after a pick that reloaded the page
 {let picked=false;try{picked=sessionStorage.getItem('dfe-picked')==='1';sessionStorage.removeItem('dfe-picked');}catch(e){}if(!GAME||!picked)showGamePick(false);}
+// NeverSink filters straight from the author's GitHub (always the latest release); MIT, © NeverSink
+const NS_LEVELS=[['0-SOFT','거의 다 보여요 · 초보, 레벨링'],['1-REGULAR','기본'],['2-SEMI-STRICT','조금 거름'],['3-STRICT','적당히 거름 · 많이 써요'],['4-VERY-STRICT','많이 거름'],['5-UBER-STRICT','비싼 것 위주'],['6-UBER-PLUS-STRICT','가장 엄격']];
+const nsUrl=lv=>G2?`https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for-PoE2/main/${encodeURIComponent("NeverSink's filter 2 - "+lv+'.filter')}`
+  :`https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter/master/${encodeURIComponent("NeverSink's filter - "+lv+'.filter')}`;
+const nsName=lv=>(G2?"NeverSink's filter 2 - ":"NeverSink's filter - ")+lv+'.filter';
+function nsListHtml(){return NS_LEVELS.map(([lv,d])=>`<button data-ns="${lv}"><b>${lv}</b><small>${d}</small></button>`).join('');}
+async function openNeverSink(lv){const name=nsName(lv);
+  await openWith(`NeverSink ${lv}`,async()=>{let t;try{const r=await fetch(nsUrl(lv),{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);t=await r.text();}
+    catch(e){loadFailed(name,`NeverSink 깃허브에서 받아 오지 못했어요 (${e.message||e}). 인터넷 연결을 확인하거나 잠시 뒤에 다시 시도해 주세요. 급하면 위 "예시 필터로 둘러보기"로 3-STRICT 예시를 열 수 있어요.`);return;}
+    clearHist();loadText(t.replace(/^\uFEFF/,''),name,false);});}
+$('#nsPick').onclick=()=>{const L=$('#nsList');const open=L.hidden;if(open&&!L.innerHTML)L.innerHTML=nsListHtml();L.hidden=!open;$('#nsPick').setAttribute('aria-expanded',String(open));$('#nsPick').textContent=`NeverSink 필터 선택하기 (0-6) ${open?'▴':'▾'}`;};
+$('#nsList').addEventListener('click',e=>{const b=e.target.closest('[data-ns]');if(b)openNeverSink(b.dataset.ns);});
 function readFile(f){if(!f)return;const rd=new FileReader();rd.onerror=()=>loadFailed(f.name,'파일을 읽는 중에 문제가 생겼어요. 다시 시도해 주세요.');
   rd.onload=()=>{const {text,enc}=decodeFilter(rd.result);if(text==null){loadFailed(f.name,'글자 인코딩을 알 수 없어요.');return;}
     loadText.lastName=f.name;loadText.lastEnc=enc;if(!looksLikeFilter(text)){loadFailed(f.name,'아이템 필터 내용(Show/Hide 규칙)을 찾지 못했어요. .filter 파일이나 OnlineFilters 폴더의 파일인지 확인해 주세요.');return;}
@@ -1483,10 +1500,10 @@ document.addEventListener('click',e=>{if(e.target.id==='loadErrX')$('#loadErr').
 $('#fileIn').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
 const OMENU=document.createElement('div');OMENU.className='menu';OMENU.hidden=true;OMENU.setAttribute('role','menu');document.body.appendChild(OMENU);
 function openOpenMenu(btn){if(!OMENU.hidden){OMENU.hidden=true;return;}
-  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>'+(gameDirName()?(!hasFs()&&/prompt|denied|gone/.test(dirState)?`<button role="menuitem" data-gperm><span>크롬에 폴더 권한 요청하기</span><small class="hint">${esc(gameDirName())} · 권한 꺼짐</small></button>`:'')+`<button role="menuitem" data-gchg><span>게임 폴더 바꾸기</span><small class="hint">지금: ${esc(gameDirName())}</small></button>`:''):'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}`;
+  OMENU.innerHTML=`<div class="mh">필터 열기</div><label class="btn" role="menuitem" for="fileIn"><span>.filter 파일</span><small class="hint">My Games/Path of Exile</small></label>${(hasFs()||canPickDir())?'<button role="menuitem" data-om="game"><span>게임 폴더에서 고르기</span><small class="hint">온라인 필터도 이름으로</small></button>'+(gameDirName()?(!hasFs()&&/prompt|denied|gone/.test(dirState)?`<button role="menuitem" data-gperm><span>크롬에 폴더 권한 요청하기</span><small class="hint">${esc(gameDirName())} · 권한 꺼짐</small></button>`:'')+`<button role="menuitem" data-gchg><span>게임 폴더 바꾸기</span><small class="hint">지금: ${esc(gameDirName())}</small></button>`:''):'<div class="hint" style="padding:6px 10px;max-width:260px;text-align:left">온라인 필터는 깃허브 사이트(크롬·엣지)의 "게임 폴더에서 고르기"로 열 수 있어요. 파일 이름으로는 어떤 필터인지 알기 어려워서요.</div>'}<button role="menuitem" data-om="ns"><span>NeverSink 필터 가져오기</span><small class="hint">원작자 깃허브 · 0-6</small></button><div class="nslist" data-nsm hidden></div>`;
   const rc=btn.getBoundingClientRect();OMENU.hidden=false;OMENU.style.top=(rc.bottom+scrollY+4)+'px';OMENU.style.left=Math.max(8,Math.min(rc.left+scrollX,scrollX+innerWidth-OMENU.offsetWidth-8))+'px';}
 $('#openBtn').onclick=()=>openOpenMenu($('#openBtn'));$('#openBtn2').onclick=()=>openOpenMenu($('#openBtn2'));
-OMENU.addEventListener('click',e=>{if(e.target.closest('label'))setTimeout(()=>OMENU.hidden=true,0);else if(e.target.closest('[data-om="game"]'))showGameList(OMENU);});
+OMENU.addEventListener('click',e=>{if(e.target.closest('label'))setTimeout(()=>OMENU.hidden=true,0);else if(e.target.closest('[data-om="game"]'))showGameList(OMENU);else if(e.target.closest('[data-om="ns"]')){const L=OMENU.querySelector('[data-nsm]');if(!L.innerHTML)L.innerHTML=nsListHtml();L.hidden=!L.hidden;}else{const b=e.target.closest('[data-ns]');if(b){OMENU.hidden=true;openNeverSink(b.dataset.ns);}}});
 document.addEventListener('mousedown',e=>{if(!OMENU.hidden&&!OMENU.contains(e.target)&&!/^openBtn2?$/.test(e.target.id))OMENU.hidden=true;});
 const eb=$('#emptyBox');document.addEventListener('dragover',e=>{e.preventDefault();eb.classList.add('over');});document.addEventListener('dragleave',()=>eb.classList.remove('over'));
 document.addEventListener('drop',e=>{e.preventDefault();eb.classList.remove('over');const fl=e.dataTransfer&&e.dataTransfer.files;if(!fl||!fl.length)return;const f=fl[0];if(f&&/\.json$/i.test(f.name))readJson(f);else readFile(f);});

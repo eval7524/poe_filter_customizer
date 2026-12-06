@@ -349,8 +349,8 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
     <p class="hint" style="margin:6px 0 8px">이 화면에 끌어다 놓거나 아래 버튼으로 열면 돼요. 파일은 이 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
     <div style="margin:0 0 18px"><button class="sm" id="trySample">예시 필터로 둘러보기</button></div>
     <div class="steps">
-      <div class="stepc"><b>내 컴퓨터에 받아 둔 필터</b><span>문서 → My Games → Path of Exile 폴더의 <code>.filter</code> 파일</span><label class="btn pri" for="fileIn" style="display:inline-flex;align-items:center;justify-content:center;margin-top:6px">.filter 파일 고르기</label></div>
-      <div class="stepc"><b>온라인 필터 (게임에서 구독한 필터)</b><span>파일 이름이 <code>KKmoMLf1</code>처럼 돼 있어서 탐색기로는 구분하기 어려워요. 게임 폴더를 연결하면 필터 이름으로 보여드려요. 온라인 필터는 덮어쓸 수 없어서, 고친 뒤에는 다른 이름으로 저장해야 해요.</span><button id="onlinePick" style="margin-top:6px">게임 폴더에서 온라인 필터 고르기</button><small class="hint" id="onlineNote" hidden style="margin-top:6px">온라인 필터는 깃허브 사이트(크롬·엣지)에서 열 수 있어요. 여기서는 게임 폴더를 연결할 수 없어요.</small></div>
+      <div class="stepc"><b>내 컴퓨터에 받아 둔 필터</b><span>FilterBlade에서 받았거나 직접 고친 <code>.filter</code> 파일을 열어요. 보통 문서 → My Games → Path of Exile 폴더에 있어요.</span><label class="btn pri" for="fileIn" style="display:inline-flex;align-items:center;justify-content:center;margin-top:6px">.filter 파일 고르기</label></div>
+      <div class="stepc"><b>온라인 필터 (게임에서 구독한 필터)</b><span>파일 이름(<code>KKmoMLf1</code>)으로는 알아보기 어려워서 게임 폴더에서 이름으로 골라요.<br>덮어쓸 수 없어서 다른 이름으로 저장해요.</span><button id="onlinePick" style="margin-top:6px">게임 폴더에서 온라인 필터 고르기</button><small class="hint" id="onlineNote" hidden style="margin-top:6px">온라인 필터는 깃허브 사이트(크롬·엣지)에서 열 수 있어요. 여기서는 게임 폴더를 연결할 수 없어요.</small></div>
       <div class="stepc"><b>NeverSink 필터 가져오기</b><span>NeverSink 원작자의 깃허브에서 필터를 가져와요.</span><button id="nsPick" aria-expanded="false" style="margin-top:6px">NeverSink 필터 선택하기 (0-6) ▾</button><div class="nslist" id="nsList" hidden></div></div>
     </div>
     <div class="row" style="justify-content:center;margin-top:18px">

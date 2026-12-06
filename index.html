@@ -393,7 +393,7 @@ footer{color:var(--dim);font-size:13px;padding:28px 0 40px}
       <div class="card">
         <h2>내 사운드 파일</h2>
         <p class="hint">Path of Exile 폴더(문서/My Games/Path of Exile)에 있는 mp3 파일을 여기 올리면 ▶ 버튼으로 미리 들을 수 있어요. 파일은 이 브라우저에만 저장돼요.</p>
-        <div class="row"><button id="sndFromPoe" hidden>게임 폴더에서 불러오기</button><label class="btn" for="sndIn" style="display:inline-flex;align-items:center">사운드 파일 올리기</label><input type="file" id="sndIn" accept="audio/*,.mp3,.wav,.ogg" multiple hidden><span class="hint" id="sndInfo"></span></div>
+        <div class="row"><button id="sndFromPoe" hidden>게임 폴더에서 불러오기</button><label class="btn" for="sndIn" style="display:inline-flex;align-items:center">사운드 파일 올리기</label><input type="file" id="sndIn" accept="audio/*,.mp3,.wav,.ogg" multiple hidden><span class="hint" id="sndInfo"></span><button class="sm" id="sndClear" hidden style="margin-left:auto">사운드 전부 지우기</button></div>
         <div id="sndFiles" style="margin-top:10px"></div>
       </div>
       <div class="card">
@@ -1372,11 +1372,17 @@ function renderSoundFiles(){
   collectSounds();const used=Object.keys(SOUNDS).filter(k=>!/^\d+$/.test(k)).map(k=>S.sound.map[k]||k).concat(Object.values(S.sound.map));
   const usedSet=[...new Set(used)];const missing=usedSet.filter(f=>!SNDF[f.toLowerCase()]);
   const have=Object.values(SNDF).sort((a,b)=>a.name.localeCompare(b.name));
-  $('#sndInfo').textContent=have.length?`${have.length}개 올림`:'';
+  $('#sndInfo').textContent=have.length?`${have.length}개 올림`:'';$('#sndClear').hidden=!have.length;
   $('#sndFiles').innerHTML=(have.length?`<div class="chips">${have.map(h=>`<span class="chip">${esc(h.name)}<button class="x" data-play="${esc(h.name)}" aria-label="${esc(h.name)} 듣기">▶</button><button class="x" data-sdel="${esc(h.name)}" aria-label="${esc(h.name)} 지우기">×</button></span>`).join('')}</div>`:'<p class="hint" style="margin:0">아직 올린 파일이 없어요.</p>')
    +(missing.length?`<p class="warn">필터에서 쓰는데 아직 안 올린 파일: ${missing.map(esc).join(', ')}</p>`:(have.length?'<p class="hint">필터에서 쓰는 사운드 파일이 모두 있어요.</p>':''));
   $('#dlSnd').innerHTML=[...new Set([...have.map(h=>h.name),...usedSet])].map(k=>`<option value="${esc(k)}">`).join('');
 }
+// remove every uploaded sound of this game from the browser (files in the game folder are not touched)
+$('#sndClear').onclick=async()=>{const b=$('#sndClear');const n=Object.keys(SNDF).length;if(!n)return;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=`한 번 더 누르면 ${n}개 지워요`;clearTimeout(b._t);b._t=setTimeout(()=>{b.dataset.arm='';b.textContent='사운드 전부 지우기';},3500);return;}
+  clearTimeout(b._t);b.dataset.arm='';b.textContent='사운드 전부 지우기';stopPlay();
+  for(const h of Object.values(SNDF)){URL.revokeObjectURL(h.url);await SDB.del(h.name).catch(()=>{});}SNDF={};renderSounds();
+  toast(`올린 사운드 ${n}개를 이 브라우저에서 지웠어요. 게임 폴더의 파일은 그대로예요.`);};
 $('#sndFiles').addEventListener('click',async e=>{const b=e.target.closest('[data-sdel]');if(!b)return;const n=b.dataset.sdel;const k=n.toLowerCase();if(SNDF[k]){URL.revokeObjectURL(SNDF[k].url);delete SNDF[k];}await SDB.del(n).catch(()=>{});renderSounds();});
 
 // ---------- translations ----------

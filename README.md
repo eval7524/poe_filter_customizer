@@ -19,14 +19,17 @@ FilterBlade에서 받은 필터 위에 내 수정사항을 얹는 방식이라, 
 ## 파일
 
 - `index.html`: 편집기 전체 (HTML·CSS·JS 한 파일)
-- `ko.json`: 영어 → 한글 아이템 이름 대응표
+- `ko.json`, `ko2.json`: 영어 → 한글 아이템 이름 대응표 (PoE 1 / PoE 2)
+- `sample.txt`, `sample2.txt`: 예시 필터 (NeverSink 3-STRICT, PoE 1 / PoE 2)
+- `THIRD_PARTY_LICENSES.md`: 함께 들어 있는 서드파티 파일·데이터의 저작권 표시와 라이선스 전문
 
 ## 출처와 라이선스
 
 팬이 만든 비공식 도구예요. Grinding Gear Games, FilterBlade, NeverSink와 관계없어요.
 
-- 필터: [NeverSink's Indepth Loot Filter](https://github.com/NeverSinkDev/NeverSink-Filter), MIT License, Copyright (c) NeverSink.
+- 필터: [NeverSink's Indepth Loot Filter](https://github.com/NeverSinkDev/NeverSink-Filter)와 [NeverSink's filter 2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), MIT License, Copyright (c) 2026 NeverSink.
   편집기는 필터 원본의 머리말(저작권 표시 포함)을 내보낸 파일에 그대로 남겨요.
-- 한글 아이템 이름: [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) 데이터, MIT License, Copyright (c) 2020 Alexander Drozdov.
-  일부 이름은 [poedb.tw](https://poedb.tw/kr)에서 확인해 보충했어요.
-- 아이템 이름과 게임 내용의 권리는 Grinding Gear Games에 있어요.
+- 한글 아이템 이름: [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)(PoE 1)와 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)(PoE 2) 데이터, MIT License, Copyright (c) 2020 Alexander Drozdov.
+  일부 이름은 [poedb.tw](https://poedb.tw/kr) / [poe2db.tw](https://poe2db.tw/kr)에서 하나씩 확인해 보충했어요.
+- 각 라이선스 전문은 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)에 있어요.
+- Path of Exile, Path of Exile 2와 아이템 이름 등 게임 내용의 권리는 Grinding Gear Games에 있어요.
